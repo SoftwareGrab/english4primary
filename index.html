@@ -18,7 +18,11 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background-color:var(--paper);background-image:radial-gradient(rgba(31,26,61,.09) 1.6px,transparent 1.7px);background-size:24px 24px;color:var(--ink);font:400 18px/1.4 var(--body);-webkit-tap-highlight-color:transparent}
+body{margin:0;background-color:var(--paper);background-image:radial-gradient(rgba(31,26,61,.09) 1.6px,transparent 1.7px);background-size:24px 24px;color:var(--ink);font:400 18px/1.4 var(--body);-webkit-tap-highlight-color:transparent;transition:background-color .3s}
+body.bg-meadow{background-color:#e6f8e2;background-image:radial-gradient(rgba(38,122,61,.13) 2px,transparent 2.1px);background-size:26px 26px}
+body.bg-ocean{background-color:#dff3ff;background-image:radial-gradient(rgba(31,120,180,.13) 2.2px,transparent 2.3px);background-size:28px 28px}
+body.bg-space{background-color:#ebe6ff;background-image:radial-gradient(rgba(82,58,170,.16) 1.8px,transparent 1.9px);background-size:22px 22px}
+body.bg-sunset{background-color:#ffe8e2;background-image:radial-gradient(rgba(214,88,68,.13) 2px,transparent 2.1px);background-size:24px 24px}
 #app{max-width:720px;margin:0 auto;padding:16px 16px 48px}
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
@@ -40,6 +44,17 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .bar{height:18px;border:3px solid var(--ink);border-radius:999px;background:var(--white);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--coral);border-radius:999px;transition:width .5s}
 .hero{display:grid;grid-template-columns:minmax(120px,160px) 1fr;gap:16px;align-items:center;margin:14px 0 18px}
+.hero-fig{position:relative;display:flex;align-items:flex-end;justify-content:center}
+.petbtn{position:absolute;right:-10px;bottom:-6px;width:62px;height:62px;padding:4px;background:var(--white);border:3px solid var(--ink);border-radius:50%;box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;transition:transform .08s,box-shadow .08s}
+.petbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.petbtn svg{width:46px;height:46px;display:block}
+.picksec{text-align:left;margin:12px 0 6px;font-size:18px;font-family:var(--display)}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-bottom:10px}
+.pickitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;background:var(--white);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);font-size:14px;line-height:1.15}
+.pickitem.on{background:var(--sun)}
+.pickitem.off{background:#efe6cf;border-style:dashed;border-color:#8c85a8;color:var(--soft);box-shadow:none;cursor:default}
+.pickitem .sw{width:44px;height:44px;border-radius:12px;border:2.5px solid var(--ink)}
+.pickitem svg{width:48px;height:48px}
 .zippo{display:block;width:100%;height:auto;overflow:visible}
 .bubble{position:relative;background:var(--white);border:3px solid var(--ink);border-radius:22px;padding:14px 16px;box-shadow:0 5px 0 var(--ink)}
 .bubble::before{content:"";position:absolute;left:-12px;top:34px;width:18px;height:18px;background:var(--white);border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
@@ -107,6 +122,13 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .tiles{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}
 .tile{width:60px;height:64px;font-family:var(--display);font-size:36px;background:var(--sun);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink)}
 .tile[disabled]{opacity:.25;box-shadow:none;transform:translateY(3px);cursor:default}
+.wslots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;min-height:48px}
+.wslot{min-width:54px;height:44px;padding:0 12px;border-bottom:5px solid var(--ink);font:400 clamp(20px,5.5vw,26px)/40px var(--display);text-align:center}
+.wslots.done .wslot{color:#128553}
+.wtiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.wtile{min-height:50px;padding:6px 14px;font-family:var(--display);font-size:clamp(20px,5.5vw,25px);background:var(--sun);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink)}
+.wtile[disabled]{opacity:.25;box-shadow:none;transform:translateY(3px);cursor:default}
+.ans.sent{font-size:clamp(18px,4.8vw,24px);line-height:1.2;padding:10px}
 .tools{display:flex;gap:12px;justify-content:center;margin-top:18px}
 .typeform{display:flex;gap:10px;margin-top:20px}
 .tinput{flex:1;min-width:0;font-family:var(--display);font-size:clamp(28px,8vw,38px);text-align:center;padding:6px 12px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)}
@@ -226,29 +248,97 @@ const FEEL = [
 const NUMW = ['one','two','three','four','five','six','seven','eight','nine','ten'];
 const NUMS = NUMW.map((en, i) => ({ id:'n' + (i + 1), n:i + 1, en, de:String(i + 1), key:'n_' + (i + 1), world:'numbers' }));
 
-const BODY = [['eyes','Augen'],['nose','Nase'],['mouth','Mund'],['arm','Arm'],['hand','Hand'],['leg','Bein'],['knee','Knie'],['foot','Fuß'],['ears','Ohren'],['shoulders','Schultern']]
-  .map(([en, de]) => ({ id:en, en, de, key:'b_' + en, world:'body' }));
+const BODY = [
+  ['eyes','Augen'],['nose','Nase'],['mouth','Mund'],['arm','Arm'],['arms','Arme'],
+  ['hand','Hand'],['hands','Hände'],['finger','ein Finger'],['fingers','die Finger'],
+  ['leg','Bein'],['legs','Beine'],['knee','Knie'],['foot','Fuß'],['feet','Füße'],
+  ['ears','Ohren'],['shoulders','Schultern'],['face','Gesicht'],['hair','Haare'],
+  ['tooth','Zahn'],['teeth','Zähne']
+].map(([en, de]) => ({ id:en, en, de, key:'b_' + en, world:'body' }));
 
-const SCHOOL = [['ruler','ruler','Lineal'],['folder','folder','Mappe'],['gluestick','glue stick','Klebestift'],['scissors','scissors','Schere'],['sharpener','pencil sharpener','Spitzer'],['rubber','rubber','Radiergummi'],['pencil','pencil','Bleistift'],['pen','pen','Kuli'],['book','book','Buch'],['schoolbag','schoolbag','Schultasche']]
-  .map(([id, en, de]) => ({ id, en, de, key:'s_' + id, world:'school' }));
+const SCHOOL = [
+  ['ruler','ruler','Lineal'],['folder','folder','Mappe'],['gluestick','glue stick','Klebestift'],
+  ['scissors','scissors','Schere'],['sharpener','pencil sharpener','Spitzer'],['rubber','rubber','Radiergummi'],
+  ['pencil','pencil','Bleistift'],['pen','pen','Kuli'],['book','book','Buch'],
+  ['schoolbag','schoolbag','Schultasche'],['pencilcase','pencil case','Federpennal']
+].map(([id, en, de]) => ({ id, en, de, key:'s_' + id, world:'school' }));
 
 const COLORS = [['green','grün','#3fcf6b'],['orange','orange','#ff9a2e'],['pink','rosa','#ff8fc7'],['gray','grau','#9a9aa8'],['purple','lila','#8d63ff'],['brown','braun','#8a5a3c'],['white','weiß','#ffffff'],['black','schwarz','#15122b'],['yellow','gelb','#ffd21f'],['blue','blau','#2f8bff'],['red','rot','#ff3b4e']]
   .map(([en, de, hex]) => ({ id:en, en, de, hex, key:'c_' + en, world:'colors' }));
 
+const POSITIONS = [
+  ['in','in','in (drinnen)'],['on','on','auf'],['under','under','unter'],
+  ['infrontof','in front of','vor'],['behind','behind','hinter'],
+  ['nextto','next to','neben'],['between','between','zwischen']
+].map(([id, en, de]) => ({ id, en, de, key:'p_' + id, world:'positions' }));
+
 const W = {
-  feelings:{ title:'Feelings', de:'Gefühle', color:'#ff8f98', words:FEEL },
-  numbers: { title:'Numbers',  de:'Zahlen 1 bis 10', color:'#5cc8ff', words:NUMS },
-  body:    { title:'Body',     de:'Körperteile', color:'#ffd34d', words:BODY },
-  school:  { title:'School', de:'Schulsachen', color:'#9fe8c8', words:SCHOOL },
-  colors:  { title:'Colors', de:'Farben', color:'#ffb78a', words:COLORS },
-  mix:     { title:'Challenge', de:'Alles gemischt', color:'#1f1a3d' }
+  feelings: { title:'Feelings',  de:'Gefühle',     color:'#ff8f98', words:FEEL },
+  numbers:  { title:'Numbers',   de:'Zahlen 1 bis 10', color:'#5cc8ff', words:NUMS },
+  body:     { title:'Body',      de:'Körperteile', color:'#ffd34d', words:BODY },
+  school:   { title:'School',    de:'Schulsachen', color:'#9fe8c8', words:SCHOOL },
+  colors:   { title:'Colors',    de:'Farben',      color:'#ffb78a', words:COLORS },
+  positions:{ title:'Positions', de:'Positionen',  color:'#c7b8ff', words:POSITIONS },
+  mix:      { title:'Challenge', de:'Alles gemischt', color:'#1f1a3d' }
 };
-const ALLW = [...FEEL, ...NUMS, ...BODY, ...SCHOOL, ...COLORS];
+const WORLD_KEYS = ['feelings', 'numbers', 'body', 'school', 'colors', 'positions'];
+const ALLW = [...FEEL, ...NUMS, ...BODY, ...SCHOOL, ...COLORS, ...POSITIONS];
+const PHRASES = [
+  // Feelings
+  ['feelings','I am happy.','Ich bin glücklich.',['I am ','happy','.'],['sad','tired','angry']],
+  ['feelings','I am sad.','Ich bin traurig.',['I am ','sad','.'],['happy','fine','scared']],
+  ['feelings','I am tired.','Ich bin müde.',['I am ','tired','.'],['happy','angry','okay']],
+  ['feelings','I am angry.','Ich bin wütend.',['I am ','angry','.'],['sad','fine','tired']],
+  ['feelings','I am scared.','Ich habe Angst.',['I am ','scared','.'],['happy','okay','fine']],
+  ['feelings','How are you?','Wie geht es dir?',['How ','are',' you?'],['is','am','do']],
+  ['feelings','I am fine, thank you.','Mir geht es gut, danke.',['I am ','fine',', thank you.'],['sad','scared','angry']],
+  // Numbers
+  ['numbers','I am seven.','Ich bin sieben.',['I am ','seven','.'],['three','ten','one']],
+  ['numbers','I am eight.','Ich bin acht.',['I am ','eight','.'],['two','five','nine']],
+  ['numbers','I have two books.','Ich habe zwei Bücher.',['I have ','two',' books.'],['six','nine','ten']],
+  ['numbers','I have three pens.','Ich habe drei Kulis.',['I have ','three',' pens.'],['one','seven','eight']],
+  ['numbers','Count to ten!','Zähl bis zehn!',['Count to ','ten','!'],['two','four','six']],
+  ['numbers','Show me five!','Zeig mir fünf!',['Show me ','five','!'],['one','eight','nine']],
+  // Body (exact user phrases)
+  ['body','Stretch your arms.','Streck deine Arme aus.',['Stretch your ','arms','.'],['legs','feet','teeth']],
+  ['body','Stretch your legs.','Streck deine Beine aus.',['Stretch your ','legs','.'],['arms','hands','hair']],
+  ['body','Shake your hands.','Schüttle deine Hände.',['Shake your ','hands','.'],['feet','face','mouth']],
+  ['body','Shake your fingers.','Schüttle deine Finger.',['Shake your ','fingers','.'],['legs','teeth','hair']],
+  ['body','Shake your feet.','Schüttle deine Füße.',['Shake your ','feet','.'],['arms','face','mouth']],
+  ['body','Go into the bathroom.','Geh ins Badezimmer.',['Go into the ','bathroom','.'],['schoolbag','pencil case','book']],
+  ['body','Wash your face.','Wasch dein Gesicht.',['Wash your ','face','.'],['teeth','legs','feet']],
+  ['body','Brush your hair.','Bürste deine Haare.',['Brush your ','hair','.'],['hands','feet','mouth']],
+  ['body','Brush your teeth.','Putz deine Zähne.',['Brush your ','teeth','.'],['arms','legs','face']],
+  ['body','Open your mouth.','Mach deinen Mund auf.',['Open your ','mouth','.'],['hair','fingers','feet']],
+  ['body','Say: Good morning!','Sag: Guten Morgen!',['Say: Good ','morning','!',],['night','book','happy']],
+  // School (exact user phrases)
+  ['school','The pencil case is under the schoolbag.','Das Federpennal ist unter der Schultasche.',['The pencil case is ','under',' the schoolbag.'],['on','in','behind']],
+  ['school','The rubber is in the pencil case.','Der Radiergummi ist im Federpennal.',['The rubber is ','in',' the pencil case.'],['on','under','next to']],
+  ['school','The glue stick is on the book.','Der Klebestift ist auf dem Buch.',['The glue stick is ','on',' the book.'],['under','in','behind']],
+  ['school','The pencil is on the book.','Der Bleistift ist auf dem Buch.',['The ','pencil',' is on the book.'],['ruler','rubber','folder']],
+  ['school','The ruler is under the folder.','Das Lineal ist unter der Mappe.',['The ruler is ','under',' the folder.'],['on','in','between']],
+  // Colors
+  ['colors','It is red.','Es ist rot.',['It is ','red','.'],['blue','green','yellow']],
+  ['colors','It is blue.','Es ist blau.',['It is ','blue','.'],['red','black','white']],
+  ['colors','It is green.','Es ist grün.',['It is ','green','.'],['orange','pink','gray']],
+  ['colors','My bag is yellow.','Meine Tasche ist gelb.',['My bag is ','yellow','.'],['brown','purple','black']],
+  ['colors','I like purple.','Ich mag Lila.',['I like ','purple','.'],['gray','white','green']],
+  ['colors','The sun is yellow.','Die Sonne ist gelb.',['The sun is ','yellow','.'],['blue','black','purple']],
+  // Positions
+  ['positions','It is on the table.','Es ist auf dem Tisch.',['It is ','on',' the table.'],['under','in','behind']],
+  ['positions','It is under the chair.','Es ist unter dem Stuhl.',['It is ','under',' the chair.'],['on','in','next to']],
+  ['positions','It is in the bag.','Es ist in der Tasche.',['It is ','in',' the bag.'],['on','under','behind']],
+  ['positions','It is in front of the box.','Es ist vor der Kiste.',['It is ','in front of',' the box.'],['behind','under','in']],
+  ['positions','It is behind the door.','Es ist hinter der Tür.',['It is ','behind',' the door.'],['in front of','on','in']],
+  ['positions','It is next to the book.','Es ist neben dem Buch.',['It is ','next to',' the book.'],['in','under','between']],
+  ['positions','It is between the books.','Es ist zwischen den Büchern.',['It is ','between',' the books.'],['on','in','behind']]
+].map(([world, en, de, gap, opts], i) => ({ id:'ph' + i, world, en, de, gap, opts, key:'ph_' + world + '_' + i, isPhrase:true }));
+const PHRASES_BY_W = WORLD_KEYS.reduce((m, k) => (m[k] = PHRASES.filter(p => p.world === k), m), {});
 const GOAL = 20;
 
 /* ---------- state ---------- */
 const KEY = 'zippo-hunger-v1';
-const defState = () => ({ xp:0, mastery:{}, stars:{}, day:'', today:0, claimed:false, mood:'', streak:0, last:'', sound:true });
+const defState = () => ({ xp:0, mastery:{}, stars:{}, day:'', today:0, claimed:false, mood:'', streak:0, last:'', sound:true, bg:'paper', pet:'' });
 let S = defState();
 try {
   const j = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -259,7 +349,40 @@ const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '
 const todayKey = () => dkey(new Date());
 const yKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dkey(d); };
 function rollDay() { const t = todayKey(); if (S.day !== t) { S.day = t; S.today = 0; S.claimed = false; S.mood = ''; save(); } }
-const LV = xp => 1 + Math.floor(xp / 100);
+function lvInfo(xp) {
+  let lv = 1, need = 100, rem = Math.max(0, Math.floor(xp));
+  while (rem >= need) { rem -= need; lv++; need = Math.round(need * 1.2); }
+  return { lv, into:rem, need, pct:Math.min(100, Math.round(rem / need * 100)) };
+}
+const LV = xp => lvInfo(xp).lv;
+const BGS = [
+  { id:'paper',  lv:1,  name:'Papier',   col:'#fff4dc' },
+  { id:'meadow', lv:5,  name:'Wiese',    col:'#e6f8e2' },
+  { id:'ocean',  lv:10, name:'Meer',     col:'#dff3ff' },
+  { id:'space',  lv:15, name:'Sterne',   col:'#ebe6ff' },
+  { id:'sunset', lv:20, name:'Abendrot', col:'#ffe8e2' }
+];
+const PETS = [
+  { id:'star',  lv:7,  name:'Sunny', lines:['You are a star!', 'Keep going!', 'Well done!'],
+    svg:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l8.5 18 19.5 2.5-14.2 13.5 3.6 19.5L32 48l-17.4 9.5 3.6-19.5L4 24.5 23.5 22z" fill="#ffc933" stroke="#1f1a3d" stroke-width="3.5" stroke-linejoin="round"/><circle cx="25" cy="31" r="2.8" fill="#1f1a3d"/><circle cx="39" cy="31" r="2.8" fill="#1f1a3d"/><path d="M27 38q5 5 10 0" fill="none" stroke="#1f1a3d" stroke-width="3" stroke-linecap="round"/></svg>` },
+  { id:'chick', lv:14, name:'Pip',   lines:['You can do it!', 'Awesome job!', 'I believe in you!'],
+    svg:`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="21" fill="#ffd21f" stroke="#1f1a3d" stroke-width="3.5"/><path d="M29 15q3-8 7-3q3-5 5 2" fill="none" stroke="#1f1a3d" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="32" r="2.8" fill="#1f1a3d"/><circle cx="40" cy="32" r="2.8" fill="#1f1a3d"/><path d="M28 38l4 6 4-6z" fill="#ff9a2e" stroke="#1f1a3d" stroke-width="2.5" stroke-linejoin="round"/></svg>` },
+  { id:'dino',  lv:21, name:'Rex',   lines:['Super power!', 'You are amazing!', 'Great work!'],
+    svg:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 52V28q0-18 18-18q14 0 16 14l6 4-6 5v19z" fill="#46dba8" stroke="#1f1a3d" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 14l4-6 5 4M32 10l5-5 4 6" fill="#ffc933" stroke="#1f1a3d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="38" cy="24" r="3" fill="#1f1a3d"/><path d="M40 34q6 2 10-1" fill="none" stroke="#1f1a3d" stroke-width="3" stroke-linecap="round"/></svg>` },
+  { id:'bot',   lv:28, name:'Beep',  lines:['Fantastic!', 'Way to go!', 'Super smart!'],
+    svg:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 14V6" stroke="#1f1a3d" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="6" r="4" fill="#ff6b78" stroke="#1f1a3d" stroke-width="2.5"/><rect x="12" y="16" width="40" height="36" rx="10" fill="#5cc8ff" stroke="#1f1a3d" stroke-width="3.5"/><rect x="19" y="24" width="26" height="14" rx="5" fill="#fff" stroke="#1f1a3d" stroke-width="2.5"/><circle cx="26" cy="31" r="2.8" fill="#1f1a3d"/><circle cx="38" cy="31" r="2.8" fill="#1f1a3d"/><path d="M24 44h16" stroke="#1f1a3d" stroke-width="3" stroke-linecap="round"/></svg>` }
+];
+function applyBg() {
+  const lv = LV(S.xp);
+  const bg = BGS.find(b => b.id === S.bg && lv >= b.lv) ? S.bg : 'paper';
+  if (bg !== S.bg) { S.bg = bg; save(); }
+  document.body.className = bg === 'paper' ? '' : 'bg-' + bg;
+}
+function activePet() {
+  const lv = LV(S.xp);
+  if (S.pet) { const p = PETS.find(x => x.id === S.pet && lv >= x.lv); if (p) return p; }
+  return PETS.filter(x => lv >= x.lv).slice(-1)[0] || null;
+}
 const streakNow = () => (S.last === todayKey() || S.last === yKey()) ? S.streak : 0;
 const mastered = w => (S.mastery[w.key] || 0) >= 3;
 const starsFor = (world, mode) => Math.max(S.stars[world + '.' + mode] || 0, mode === 'mix' ? (S.stars[world] || 0) : 0, (world === 'feelings' && mode === 'type') ? (S.stars.typing || 0) : 0);
@@ -363,24 +486,32 @@ function zippo(mood, level = 0, idle = false) {
 
 /* ---------- body figure ---------- */
 function figure(hl, o = {}) {
-  const c = id => 'part' + (hl === id ? ' hl' : '');
+  const c = (...ids) => `class="part${ids.includes(hl) ? ' hl' : ''}" data-parts="${ids.join(',')}"`;
   const SK = '#ffcf9e';
   return `<svg class="fig${o.mini ? ' mini' : ''}" viewBox="0 0 200 320" role="img" aria-label="Ein Kind">
   <g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-    <g class="${c('leg')}" data-part="leg"><rect class="s" x="72" y="196" width="26" height="90" rx="11" fill="#7a63e8"/><rect class="s" x="102" y="196" width="26" height="90" rx="11" fill="#7a63e8"/></g>
+    <g ${c('leg','legs')}><rect class="s" x="72" y="196" width="26" height="90" rx="11" fill="#7a63e8"/></g>
+    <g ${c('legs')}><rect class="s" x="102" y="196" width="26" height="90" rx="11" fill="#7a63e8"/></g>
     <rect x="90" y="96" width="20" height="22" fill="${SK}"/>
     <rect x="66" y="108" width="68" height="100" rx="24" fill="#5cc8ff"/>
-    <g class="${c('arm')}" data-part="arm"><rect class="s" x="38" y="126" width="22" height="76" rx="11" fill="#5cc8ff"/><rect class="s" x="140" y="126" width="22" height="76" rx="11" fill="#5cc8ff"/></g>
-    <g class="${c('shoulders')}" data-part="shoulders"><circle class="s" cx="62" cy="126" r="16" fill="#3aa8e6"/><circle class="s" cx="138" cy="126" r="16" fill="#3aa8e6"/></g>
-    <g class="${c('hand')}" data-part="hand"><circle class="s" cx="49" cy="214" r="14" fill="${SK}"/><circle class="s" cx="151" cy="214" r="14" fill="${SK}"/></g>
-    <g class="${c('knee')}" data-part="knee"><circle class="s" cx="85" cy="246" r="13" fill="#9a86f5"/><circle class="s" cx="115" cy="246" r="13" fill="#9a86f5"/></g>
-    <g class="${c('foot')}" data-part="foot"><ellipse class="s" cx="80" cy="297" rx="22" ry="12" fill="#ff6b78"/><ellipse class="s" cx="120" cy="297" rx="22" ry="12" fill="#ff6b78"/></g>
-    <g class="${c('ears')}" data-part="ears"><ellipse class="s" cx="56" cy="68" rx="14" ry="16" fill="${SK}"/><ellipse class="s" cx="144" cy="68" rx="14" ry="16" fill="${SK}"/></g>
-    <circle cx="100" cy="62" r="40" fill="${SK}"/>
-    <path d="M60 56 Q58 20 100 20 Q142 20 140 56 Q122 40 100 42 Q78 40 60 56Z" fill="#5a3a2a"/>
-    <g class="${c('eyes')}" data-part="eyes"><ellipse cx="100" cy="64" rx="32" ry="12" fill="transparent" stroke="none"/><circle class="s" cx="84" cy="64" r="8" fill="#fff"/><circle class="s" cx="116" cy="64" r="8" fill="#fff"/><circle cx="84" cy="65" r="3.6" fill="${INK}" stroke="none"/><circle cx="116" cy="65" r="3.6" fill="${INK}" stroke="none"/></g>
-    <g class="${c('nose')}" data-part="nose"><circle cx="100" cy="76" r="9" fill="transparent" stroke="none"/><ellipse class="s" cx="100" cy="76" rx="5" ry="6" fill="#f0a574"/></g>
-    <g class="${c('mouth')}" data-part="mouth"><ellipse cx="100" cy="91" rx="17" ry="9" fill="transparent" stroke="none"/><path class="s" d="M87 88 Q100 101 113 88 Q100 93 87 88Z" fill="#e5384f"/></g>
+    <g ${c('arm','arms')}><rect class="s" x="38" y="126" width="22" height="76" rx="11" fill="#5cc8ff"/></g>
+    <g ${c('arms')}><rect class="s" x="140" y="126" width="22" height="76" rx="11" fill="#5cc8ff"/></g>
+    <g ${c('shoulders')}><circle class="s" cx="62" cy="126" r="16" fill="#3aa8e6"/><circle class="s" cx="138" cy="126" r="16" fill="#3aa8e6"/></g>
+    <g ${c('hand','hands')}><circle class="s" cx="49" cy="214" r="13" fill="${SK}"/></g>
+    <g ${c('hands')}><circle class="s" cx="151" cy="214" r="13" fill="${SK}"/></g>
+    <g ${c('finger','fingers')}><ellipse class="s" cx="38" cy="224" rx="4" ry="8" transform="rotate(20 38 224)" fill="${SK}"/></g>
+    <g ${c('fingers')}><ellipse class="s" cx="47" cy="228" rx="4" ry="8" fill="${SK}"/><ellipse class="s" cx="56" cy="225" rx="4" ry="8" transform="rotate(-15 56 225)" fill="${SK}"/><ellipse class="s" cx="144" cy="225" rx="4" ry="8" transform="rotate(15 144 225)" fill="${SK}"/><ellipse class="s" cx="153" cy="228" rx="4" ry="8" fill="${SK}"/><ellipse class="s" cx="162" cy="224" rx="4" ry="8" transform="rotate(-20 162 224)" fill="${SK}"/></g>
+    <g ${c('knee')}><circle class="s" cx="85" cy="246" r="13" fill="#9a86f5"/><circle class="s" cx="115" cy="246" r="13" fill="#9a86f5"/></g>
+    <g ${c('foot','feet')}><ellipse class="s" cx="80" cy="297" rx="22" ry="12" fill="#ff6b78"/></g>
+    <g ${c('feet')}><ellipse class="s" cx="120" cy="297" rx="22" ry="12" fill="#ff6b78"/></g>
+    <g ${c('ears')}><ellipse class="s" cx="56" cy="68" rx="14" ry="16" fill="${SK}"/><ellipse class="s" cx="144" cy="68" rx="14" ry="16" fill="${SK}"/></g>
+    <g ${c('face')}><circle class="s" cx="100" cy="62" r="40" fill="${SK}"/></g>
+    <g ${c('hair')}><path class="s" d="M60 56 Q58 18 100 18 Q142 18 140 56 Q122 38 100 40 Q78 38 60 56Z" fill="#5a3a2a"/></g>
+    <g ${c('eyes')}><ellipse cx="100" cy="64" rx="32" ry="12" fill="transparent" stroke="none"/><circle class="s" cx="84" cy="64" r="8" fill="#fff"/><circle class="s" cx="116" cy="64" r="8" fill="#fff"/><circle cx="84" cy="65" r="3.6" fill="${INK}" stroke="none"/><circle cx="116" cy="65" r="3.6" fill="${INK}" stroke="none"/></g>
+    <g ${c('nose')}><circle cx="100" cy="76" r="9" fill="transparent" stroke="none"/><ellipse class="s" cx="100" cy="76" rx="5" ry="6" fill="#f0a574"/></g>
+    <g ${c('mouth')}><ellipse cx="100" cy="91" rx="19" ry="10" fill="transparent" stroke="none"/><path class="s" d="M84 87 Q100 105 116 87 Z" fill="#e5384f"/></g>
+    <g ${c('tooth','teeth')}><rect class="s" x="92" y="88" width="7" height="6" rx="1.5" fill="#fff" stroke-width="2"/></g>
+    <g ${c('teeth')}><rect class="s" x="100" y="88" width="7" height="6" rx="1.5" fill="#fff" stroke-width="2"/></g>
   </g></svg>`;
 }
 
@@ -395,8 +526,19 @@ const SICON = {
   pencil:`<g transform="rotate(-35 50 50)"><rect x="24" y="38" width="50" height="24" fill="#ffd34d"/><path d="M24 38 L6 50 L24 62Z" fill="#f2c9a0"/><path d="M6 50 L12 46 L12 54Z" fill="#1f1a3d"/><rect x="74" y="38" width="8" height="24" fill="#c0c8d4"/><rect x="82" y="38" width="12" height="24" rx="5" fill="#ff9aa5"/><path d="M24 50 H74" fill="none" stroke="#e0a800" stroke-width="3"/></g>`,
   pen:`<g transform="rotate(35 50 50)"><rect x="22" y="41" width="62" height="18" rx="7" fill="#5cc8ff"/><path d="M22 41 L6 50 L22 59Z" fill="#dfe6ee"/><path d="M50 41 V33 H70 V41" fill="none"/><rect x="84" y="44" width="8" height="12" rx="3" fill="#ff6b78"/></g>`,
   book:`<rect x="18" y="10" width="64" height="80" rx="6" fill="#a98bff"/><path d="M18 16 Q18 10 24 10 H34 V90 H24 Q18 90 18 84Z" fill="#7a63e8"/><rect x="42" y="24" width="30" height="20" rx="3" fill="#fffdf8"/><path d="M47 32 H67M47 38 H62" fill="none"/>`,
-  schoolbag:`<path d="M38 22 Q38 8 50 8 Q62 8 62 22" fill="none" stroke-width="5"/><rect x="18" y="20" width="64" height="72" rx="16" fill="#ff6b78"/><path d="M18 40 Q18 20 36 20 H64 Q82 20 82 40 Q50 58 18 40Z" fill="#ff8f98"/><rect x="30" y="62" width="40" height="24" rx="8" fill="#ffd34d"/><circle cx="50" cy="48" r="4.5" fill="#ffd34d"/>`
+  schoolbag:`<path d="M38 22 Q38 8 50 8 Q62 8 62 22" fill="none" stroke-width="5"/><rect x="18" y="20" width="64" height="72" rx="16" fill="#ff6b78"/><path d="M18 40 Q18 20 36 20 H64 Q82 20 82 40 Q50 58 18 40Z" fill="#ff8f98"/><rect x="30" y="62" width="40" height="24" rx="8" fill="#ffd34d"/><circle cx="50" cy="48" r="4.5" fill="#ffd34d"/>`,
+  pencilcase:`<g transform="rotate(-12 50 50)"><rect x="10" y="30" width="80" height="42" rx="14" fill="#46dba8"/><path d="M10 46 H90" fill="none"/><rect x="42" y="42" width="16" height="8" rx="4" fill="#ffd34d"/><circle cx="26" cy="60" r="4" fill="#fffdf8"/><circle cx="74" cy="60" r="4" fill="#fffdf8"/></g>`
 };
+const PICON = {
+  in:`<rect x="20" y="40" width="60" height="48" rx="8" fill="#ffd34d"/><circle cx="50" cy="38" r="16" fill="#ff6b78"/><path d="M20 50 H80 V80 Q80 88 72 88 H28 Q20 88 20 80Z" fill="#ffe27a"/>`,
+  on:`<rect x="22" y="50" width="56" height="38" rx="8" fill="#ffd34d"/><circle cx="50" cy="34" r="16" fill="#ff6b78"/>`,
+  under:`<rect x="14" y="20" width="72" height="16" rx="6" fill="#ffd34d"/><path d="M24 36 V86 M76 36 V86" fill="none" stroke-width="5"/><circle cx="50" cy="70" r="16" fill="#ff6b78"/>`,
+  infrontof:`<rect x="30" y="20" width="52" height="50" rx="8" fill="#ffd34d"/><circle cx="38" cy="68" r="18" fill="#ff6b78"/>`,
+  behind:`<circle cx="68" cy="36" r="16" fill="#ff6b78"/><rect x="20" y="34" width="52" height="52" rx="8" fill="#ffd34d"/>`,
+  nextto:`<rect x="14" y="34" width="42" height="48" rx="8" fill="#ffd34d"/><circle cx="74" cy="64" r="16" fill="#ff6b78"/>`,
+  between:`<rect x="8" y="36" width="26" height="46" rx="6" fill="#ffd34d"/><circle cx="50" cy="66" r="15" fill="#ff6b78"/><rect x="66" y="36" width="26" height="46" rx="6" fill="#ffd34d"/>`
+};
+const posIcon = id => `<svg class="sico" viewBox="0 0 100 100" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${PICON[id] || PICON.on}</g></svg>`;
 const swatch = hex => `<svg class="sico" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10 C74 8 92 26 90 52 C88 78 68 92 46 90 C22 88 8 70 10 46 C12 24 28 12 50 10Z" fill="${hex}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="34" cy="30" rx="10" ry="6" fill="#fff" opacity=".45" transform="rotate(-30 34 30)"/></svg>`;
 const colorsIcon = `<svg viewBox="0 0 100 80" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5"><circle cx="34" cy="30" r="24" fill="#ff3b4e"/><circle cx="66" cy="30" r="24" fill="#ffd21f" fill-opacity=".9"/><circle cx="50" cy="54" r="24" fill="#2f8bff" fill-opacity=".85"/></g></svg>`;
 const schoolIcon = id => `<svg class="sico" viewBox="0 0 100 100" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${SICON[id]}</g></svg>`;
@@ -434,14 +576,16 @@ function homeBubble() {
 
 function renderHome() {
   rollDay();
-  const lv = LV(S.xp), into = S.xp % 100;
+  applyBg();
+  const { lv, into, need, pct } = lvInfo(S.xp);
+  const pet = activePet();
   const got = ALLW.filter(mastered).length;
   const b = homeBubble();
   const goalDone = S.today >= GOAL;
-  const totalStars = ['feelings', 'numbers', 'body', 'school', 'colors'].reduce((a, k) => a + MODES.reduce((b, m) => b + starsFor(k, m.id), 0), 0) + starsFor('mix', 'mix');
+  const totalStars = WORLD_KEYS.reduce((a, k) => a + MODES.reduce((b, m) => b + starsFor(k, m.id), 0), 0) + starsFor('mix', 'mix');
   const worldCard = k => {
     const w = W[k];
-    const ico = k === 'feelings' ? zippo('happy') : k === 'school' ? schoolIcon('schoolbag') : k === 'colors' ? colorsIcon : k === 'numbers' ? '<div class="num">1<br>2<br>3</div>' : figure('', { mini:true });
+    const ico = k === 'feelings' ? zippo('happy') : k === 'school' ? schoolIcon('schoolbag') : k === 'colors' ? colorsIcon : k === 'positions' ? posIcon('on') : k === 'numbers' ? '<div class="num">1<br>2<br>3</div>' : figure('', { mini:true });
     const have = w.words.filter(mastered).length;
     const best = Math.max(...MODES.map(m => starsFor(k, m.id)));
     return `<button class="world" style="background:${w.color}" data-act="topic" data-world="${k}">
@@ -450,12 +594,13 @@ function renderHome() {
   };
   view.innerHTML = `
   <div class="topbar">
-    <div class="lvl"><div class="lrow"><b>Level ${lv}</b><span>${into} / 100 XP</span></div>
-      <div class="bar" role="progressbar" aria-label="Fortschritt bis zum nächsten Level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${into}"><i style="width:${into}%"></i></div></div>
+    <div class="lvl"><div class="lrow"><b>Level ${lv}</b><span>${into} / ${need} XP</span></div>
+      <div class="bar" role="progressbar" aria-label="Fortschritt bis zum nächsten Level" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${into}"><i style="width:${pct}%"></i></div></div>
+    <button class="btn small" data-act="openStyle">Welt</button>
     <button class="btn small" data-act="sound" aria-pressed="${S.sound}">Ton ${S.sound ? 'an' : 'aus'}</button>
   </div>
   <section class="hero">
-    ${zippo(S.mood || 'happy', lv, true)}
+    <div class="hero-fig">${zippo(S.mood || 'happy', lv, true)}${pet ? `<button class="petbtn" data-act="petSay" aria-label="${esc(pet.name)} antippen">${pet.svg}</button>` : ''}</div>
     <div class="bubble"><div class="en">${esc(b.en)}</div><div class="de">${esc(b.de)}</div></div>
   </section>
   <section class="card mood">
@@ -471,7 +616,7 @@ function renderHome() {
     <div class="stat"><b>${totalStars}</b><span>Sterne</span></div>
   </section>
   <section class="worlds">
-    ${worldCard('feelings')}${worldCard('numbers')}${worldCard('body')}${worldCard('school')}${worldCard('colors')}
+    ${WORLD_KEYS.map(worldCard).join('')}
     <button class="world mixw" data-act="play" data-world="mix" data-mode="mix">
       <div class="ico">${zippo('happy', 5)}</div>
       <div><div class="t">Challenge</div><div class="s">Alle Themen gemischt: 10 Aufgaben für Zippos Riesenhunger</div>${starsRow(starsFor('mix', 'mix'))}</div></button>
@@ -485,13 +630,15 @@ function renderHome() {
 const MODE_ICON = {
   pick:`<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="${INK}" stroke-width="3"><rect x="5" y="5" width="26" height="26" rx="6" fill="#fff"/><rect x="35" y="5" width="26" height="26" rx="6" fill="#7be3a8"/><rect x="5" y="35" width="26" height="26" rx="6" fill="#fff"/><rect x="35" y="35" width="26" height="26" rx="6" fill="#fff"/></g></svg>`,
   tiles:`<svg viewBox="0 0 76 30" aria-hidden="true"><g stroke="${INK}" stroke-width="2.5"><rect x="2" y="2" width="22" height="26" rx="6" fill="#ffc933"/><rect x="27" y="2" width="22" height="26" rx="6" fill="#ffc933"/><rect x="52" y="2" width="22" height="26" rx="6" fill="#ffc933"/></g><g font-family="Lilita One,sans-serif" font-size="20" text-anchor="middle" fill="${INK}"><text x="13" y="22">a</text><text x="38" y="22">b</text><text x="63" y="22">c</text></g></svg>`,
-  type:`<svg viewBox="0 0 64 44" aria-hidden="true"><rect x="3" y="4" width="58" height="36" rx="7" fill="#fff" stroke="${INK}" stroke-width="3"/><g fill="${INK}"><rect x="10" y="11" width="7" height="6" rx="1.5"/><rect x="21" y="11" width="7" height="6" rx="1.5"/><rect x="32" y="11" width="7" height="6" rx="1.5"/><rect x="43" y="11" width="7" height="6" rx="1.5"/><rect x="15" y="21" width="7" height="6" rx="1.5"/><rect x="26" y="21" width="7" height="6" rx="1.5"/><rect x="37" y="21" width="7" height="6" rx="1.5"/></g><rect x="16" y="31" width="32" height="5" rx="2" fill="${INK}"/></svg>`
+  type:`<svg viewBox="0 0 64 44" aria-hidden="true"><rect x="3" y="4" width="58" height="36" rx="7" fill="#fff" stroke="${INK}" stroke-width="3"/><g fill="${INK}"><rect x="10" y="11" width="7" height="6" rx="1.5"/><rect x="21" y="11" width="7" height="6" rx="1.5"/><rect x="32" y="11" width="7" height="6" rx="1.5"/><rect x="43" y="11" width="7" height="6" rx="1.5"/><rect x="15" y="21" width="7" height="6" rx="1.5"/><rect x="26" y="21" width="7" height="6" rx="1.5"/><rect x="37" y="21" width="7" height="6" rx="1.5"/></g><rect x="16" y="31" width="32" height="5" rx="2" fill="${INK}"/></svg>`,
+  phrases:`<svg viewBox="0 0 68 52" aria-hidden="true"><path d="M8 8 H60 Q64 8 64 14 V34 Q64 40 58 40 H28 L16 48 V40 H10 Q6 40 6 34 V14 Q6 8 8 8Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M16 20 H52 M16 29 H40" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></svg>`
 };
 const MODES = [
-  { id:'mix',   title:'Alles gemischt',   desc:'Auswählen, Buchstaben legen und Tippen im Wechsel' },
-  { id:'pick',  title:'Auswählen',        desc:'Tippe auf die richtige Antwort' },
-  { id:'tiles', title:'Buchstaben legen', desc:'Lege das Wort aus Buchstaben-Kacheln. Die Tastatur geht auch.' },
-  { id:'type',  title:'Tippen',           desc:'Schreibe das Wort mit der Tastatur, ganz ohne Hilfe' }
+  { id:'mix',     title:'Alles gemischt',   desc:'Auswählen, Buchstaben legen und Tippen im Wechsel' },
+  { id:'pick',    title:'Auswählen',        desc:'Tippe auf die richtige Antwort' },
+  { id:'tiles',   title:'Buchstaben legen', desc:'Lege das Wort aus Buchstaben-Kacheln. Die Tastatur geht auch.' },
+  { id:'type',    title:'Tippen',           desc:'Schreibe das Wort mit der Tastatur, ganz ohne Hilfe' },
+  { id:'phrases', title:'Phrasen',          desc:'Kurze Sätze verstehen und aus Wörtern bauen' }
 ];
 function renderModes(world) {
   const w = W[world];
@@ -507,7 +654,7 @@ function renderModes(world) {
 function renderAlbum() {
   const card = w => {
     const m = Math.min(3, S.mastery[w.key] || 0), on = m >= 3;
-    const pic = w.world === 'feelings' ? zippo(w.id) : w.world === 'school' ? schoolIcon(w.id) : w.world === 'colors' ? swatch(w.hex) : w.world === 'numbers' ? `<div class="numpic">${w.n}</div>` : figure(w.id, { mini:true });
+    const pic = w.world === 'feelings' ? zippo(w.id) : w.world === 'school' ? schoolIcon(w.id) : w.world === 'colors' ? swatch(w.hex) : w.world === 'positions' ? posIcon(w.id) : w.world === 'numbers' ? `<div class="numpic">${w.n}</div>` : figure(w.id, { mini:true });
     return `<button class="acard ${on ? 'on' : 'off'}" ${on ? `data-act="say" data-say="${esc(w.en)}"` : 'disabled'}>
       <div class="apic">${pic}</div><div class="aname">${on ? esc(w.en) : '???'}</div>
       <div class="adots" aria-label="${m} von 3">${[0, 1, 2].map(i => `<i class="${i < m ? 'f' : ''}"></i>`).join('')}</div></button>`;
@@ -516,7 +663,7 @@ function renderAlbum() {
   view.innerHTML = `
   <div class="ahead"><h1>Wörter-Album</h1><button class="btn small" data-act="home">Zurück</button></div>
   <p class="asub">Beantworte ein Wort dreimal gleich richtig, dann leuchtet seine Karte auf. Tippe auf eine Karte, um das Wort zu hören.</p>
-  ${sec('feelings')}${sec('numbers')}${sec('body')}${sec('school')}${sec('colors')}`;
+  ${WORLD_KEYS.map(sec).join('')}`;
 }
 
 /* ----- round building ----- */
@@ -536,10 +683,19 @@ function weightedSample(words, count) {
   }
   return out;
 }
-const PICKS = { feelings:['f_see', 'f_de2en', 'f_en2de'], numbers:['n_read', 'n_readrev', 'n_seq'], body:['b_tap', 'b_label'], school:['s_see', 's_de2en', 's_en2de'], colors:['c_see', 'c_de2en', 'c_en2de'] };
+const PICKS = {
+  feelings:['f_see', 'f_de2en', 'f_en2de'],
+  numbers:['n_read', 'n_readrev', 'n_seq'],
+  body:['b_tap', 'b_label'],
+  school:['s_see', 's_de2en', 's_en2de'],
+  colors:['c_see', 'c_de2en', 'c_en2de'],
+  positions:['p_see', 'p_de2en', 'p_en2de']
+};
+const PHRASE_Q = ['ph_gap', 'ph_tiles', 'ph_de2en', 'ph_en2de'];
 function makeQ(word, kind) {
   if (kind === 'tiles') return { type:'w_tiles', word };
   if (kind === 'type') return { type:'w_type', word, face:Math.random() < .5 };
+  if (kind === 'phrases') return { type:pick(PHRASE_Q), word };
   return { type:pick(PICKS[word.world]), word };
 }
 function kindsFor(mode, n) {
@@ -547,8 +703,12 @@ function kindsFor(mode, n) {
   return [...Array(n - 4).fill('pick'), 'tiles', 'tiles', 'type', 'type'];
 }
 function buildRound(world, mode) {
+  if (mode === 'phrases') {
+    const pool = world === 'mix' ? PHRASES : PHRASES_BY_W[world];
+    return weightedSample(pool, Math.min(8, Math.max(pool.length, 6))).map(w => makeQ(w, 'phrases'));
+  }
   const words = world === 'mix'
-    ? shuffle([...weightedSample(FEEL, 2), ...weightedSample(NUMS, 2), ...weightedSample(BODY, 2), ...weightedSample(SCHOOL, 2), ...weightedSample(COLORS, 2)])
+    ? shuffle([...weightedSample(FEEL, 2), ...weightedSample(NUMS, 2), ...weightedSample(BODY, 2), ...weightedSample(SCHOOL, 2), ...weightedSample(COLORS, 2), ...weightedSample(POSITIONS, 2)]).slice(0, 10)
     : weightedSample(W[world].words, 8);
   const kinds = kindsFor(mode, words.length);
   return words.map((w, i) => makeQ(w, kinds[i]));
@@ -583,8 +743,23 @@ function nextQ() {
   setZ('fine');
   renderQ();
 }
-function optsHtml(list) {
-  return `<div class="answers">${shuffle(list).map(t => `<button class="btn ans" data-act="ans" data-val="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+function optsHtml(list, sent = false) {
+  return `<div class="answers">${shuffle(list).map(t => `<button class="btn ans${sent ? ' sent' : ''}" data-act="ans" data-val="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+}
+function writePhraseParts(p) {
+  const words = p.en.split(' ');
+  const extra = shuffle((p.opts || []).filter(o => !words.includes(o))).slice(0, 2);
+  let tiles = shuffle([...words, ...extra]);
+  if (words.length > 1) { let g = 0; while (tiles.slice(0, words.length).join(' ') === p.en && g++ < 20) tiles = shuffle([...words, ...extra]); }
+  cur.wtokens = words;
+  cur.wtiles = tiles.map(wd => ({ wd, used:false }));
+  cur.wslots = [];
+  cur.kind = 'phrasewrite';
+  return {
+    slots:`<div class="wslots" id="wslots">${words.map((_, i) => `<div class="wslot" id="wsl${i}"></div>`).join('')}</div>`,
+    below:`<div class="wtiles" id="wtiles">${cur.wtiles.map((t, i) => `<button class="wtile" data-act="wtile" data-i="${i}">${esc(t.wd)}</button>`).join('')}</div>
+      <div class="tools"><button class="btn small" data-act="wback">Zurück</button><button class="btn small" data-act="whint">Tipp</button></div>`
+  };
 }
 function writeParts(target) {
   const flat = target.replace(/ /g, ''), letters = [...flat];
@@ -614,6 +789,10 @@ function writePrompt(q, w, isType) {
   if (w.world === 'colors') {
     if (!isType) return `<div class="qface">${swatch(w.hex)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
     return alt ? `<div class="qhint">Schreibe auf Englisch:</div>${de(false)}` : `<div class="qface">${swatch(w.hex)}</div><div class="qhint">Welche Farbe ist das? Schreibe das englische Wort:</div>`;
+  }
+  if (w.world === 'positions') {
+    if (!isType) return `<div class="qface">${posIcon(w.id)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    return alt ? `<div class="qhint">Schreibe auf Englisch:</div>${de(false)}` : `<div class="qface">${posIcon(w.id)}</div><div class="qhint">Wo ist der Ball? Schreibe auf Englisch:</div>`;
   }
   if (w.world === 'numbers') {
     if (alt) return `<div class="qhint">Schreibe die Zahl auf Englisch:</div><div class="qbig">${w.n}</div>`;
@@ -700,6 +879,38 @@ function renderQ() {
       cur.answer = w.en;
       prompt = `<div class="qhint">Wie heißt dieser Körperteil auf Englisch?</div>${figure(w.id)}`;
       below = opt4(BODY, 'en'); break;
+    case 'p_see':
+      cur.answer = w.en;
+      prompt = `<div class="qface">${posIcon(w.id)}</div><div class="qhint">Wo ist der rote Ball? Wähle das englische Wort.</div>`;
+      below = opt4(POSITIONS, 'en'); break;
+    case 'p_de2en':
+      cur.answer = w.en;
+      prompt = `<div class="qhint">Wie heißt das auf Englisch?</div><div class="qbig sm">${esc(w.de)}</div>`;
+      below = opt4(POSITIONS, 'en'); break;
+    case 'p_en2de':
+      cur.answer = w.de;
+      prompt = `<div class="qhint">Was heißt das auf Deutsch?</div><div class="qbig sm">${esc(w.en)}</div>${speakBtn(w.en)}`;
+      below = opt4(POSITIONS, 'de'); break;
+    case 'ph_gap': {
+      const [pre, ans, post] = w.gap;
+      cur.answer = ans;
+      const chip = s => s.trim() ? `<span class="chip">${esc(s.trim())}</span>` : '';
+      prompt = `<div class="qhint">${esc(w.de)}</div><div class="chips">${chip(pre)}<span class="chip gap">?</span>${chip(post)}</div>`;
+      below = optsHtml([ans, ...w.opts]); break;
+    }
+    case 'ph_tiles': {
+      const p = writePhraseParts(w);
+      prompt = `<div class="qhint">Lege den Satz auf Englisch:</div><div class="qbig sm">${esc(w.de)}</div>` + p.slots;
+      below = p.below; break;
+    }
+    case 'ph_de2en':
+      cur.answer = w.en;
+      prompt = `<div class="qhint">Wie sagt man das auf Englisch?</div><div class="qbig sm">${esc(w.de)}</div>`;
+      below = optsHtml([w.en, ...others(PHRASES_BY_W[w.world], w, 3).map(x => x.en)], true); break;
+    case 'ph_en2de':
+      cur.answer = w.de;
+      prompt = `<div class="qhint">Was bedeutet dieser Satz?</div><div class="qbig sm">${esc(w.en)}</div>${speakBtn(w.en)}`;
+      below = optsHtml([w.de, ...others(PHRASES_BY_W[w.world], w, 3).map(x => x.de)], true); break;
   }
   $('#qwrap').innerHTML = `<div class="qcard">${prompt}</div>${below}<div class="fb idle" id="fb" aria-live="polite"></div>`;
   progress();
@@ -724,7 +935,7 @@ function onCorrect(anchor) {
     gain = 10 + Math.min(R.combo, 5) * 2;
     R.combo++; R.first++;
     const m = S.mastery[w.key] || 0;
-    if (m < 3) { S.mastery[w.key] = m + 1; if (m + 1 === 3) R.newW.push(w); }
+    if (m < 3) { S.mastery[w.key] = m + 1; if (m + 1 === 3 && !w.isPhrase) R.newW.push(w); }
   } else {
     gain = (cur.hint && !cur.failed && !q.retry) ? 5 : 3;
     R.combo = 0;
@@ -737,6 +948,7 @@ function onCorrect(anchor) {
   floatText('+' + gain + ' XP', anchor || $('.qcard'));
   progress();
   if (cur.kind === 'write') $('#slots') && $('#slots').classList.add('done');
+  if (cur.kind === 'phrasewrite') $('#wslots') && $('#wslots').classList.add('done');
   if (cur.kind === 'type') { const ti = $('#ti'); if (ti) { ti.disabled = true; ti.classList.add('ok'); } }
   showFb('good', `Richtig! ${pair(w)}`, true);
   timer = setTimeout(() => { if (mode === 'play' && cur && cur.done) nextQ(); }, 1700);
@@ -797,13 +1009,16 @@ function onAns(btn) {
 /* tap on figure */
 function onPart(p) {
   if (!cur || cur.done || cur.kind !== 'tap') return;
-  const id = p.dataset.part;
-  if (id === cur.q.word.id) { p.classList.add('ok'); onCorrect(p); return; }
+  const parts = (p.dataset.parts || p.dataset.part || '').split(',');
+  if (parts.includes(cur.q.word.id)) {
+    $$('.fig .part').forEach(el => { if ((el.dataset.parts || '').split(',').includes(cur.q.word.id)) el.classList.add('ok'); });
+    onCorrect(p); return;
+  }
   p.classList.add('no');
   setTimeout(() => p.classList.remove('no'), 600);
   cur.tries++;
   softMiss();
-  if (cur.tries >= 2) { const t = $(`.fig .part[data-part="${cur.q.word.id}"]`); t && t.classList.add('hl'); }
+  if (cur.tries >= 2) { $$('.fig .part').forEach(el => { if ((el.dataset.parts || '').split(',').includes(cur.q.word.id)) el.classList.add('hl'); }); }
 }
 
 /* write */
@@ -865,6 +1080,59 @@ function checkWrite() {
   }
 }
 
+/* phrase word-tiles */
+function updateWordWrite() {
+  cur.wtokens.forEach((_, i) => { const s = $('#wsl' + i); if (s) s.textContent = cur.wslots[i] !== undefined ? cur.wtiles[cur.wslots[i]].wd : ''; });
+  $$('.wtile').forEach((b, i) => { b.disabled = cur.wtiles[i].used || cur.done; });
+}
+function pushWordTile(i) {
+  if (!cur || cur.kind !== 'phrasewrite' || cur.done || cur.locked) return;
+  const t = cur.wtiles[i];
+  if (!t || t.used || cur.wslots.length >= cur.wtokens.length) return;
+  t.used = true; cur.wslots.push(i);
+  updateWordWrite();
+  if (cur.wslots.length === cur.wtokens.length) checkWordWrite();
+}
+function backWord() {
+  if (!cur || cur.kind !== 'phrasewrite' || cur.done || cur.locked || !cur.wslots.length) return;
+  cur.wtiles[cur.wslots.pop()].used = false;
+  updateWordWrite();
+}
+function doWordHint() {
+  if (!cur || cur.kind !== 'phrasewrite' || cur.done || cur.locked) return;
+  cur.hint = true;
+  const t = cur.wtokens;
+  let k = 0;
+  while (k < cur.wslots.length && cur.wtiles[cur.wslots[k]].wd === t[k]) k++;
+  cur.wslots.slice(k).forEach(i => { cur.wtiles[i].used = false; });
+  cur.wslots = cur.wslots.slice(0, k);
+  if (k < t.length) { const i = cur.wtiles.findIndex(x => !x.used && x.wd === t[k]); if (i >= 0) { cur.wtiles[i].used = true; cur.wslots.push(i); } }
+  updateWordWrite();
+  if (cur.wslots.length === t.length) checkWordWrite();
+}
+function checkWordWrite() {
+  const s = cur.wslots.map(i => cur.wtiles[i].wd).join(' ');
+  if (s === cur.q.word.en) { updateWordWrite(); onCorrect($('#wslots')); return; }
+  cur.tries++;
+  const sl = $('#wslots');
+  if (cur.tries === 1) {
+    cur.locked = true;
+    softMiss();
+    sl.classList.add('shake');
+    setTimeout(() => {
+      if (!cur || cur.done) return;
+      sl.classList.remove('shake');
+      cur.wtiles.forEach(t => { t.used = false; }); cur.wslots = []; cur.locked = false;
+      updateWordWrite();
+    }, 650);
+  } else {
+    cur.wtiles.forEach(t => { t.used = false; }); cur.wslots = [];
+    cur.wtokens.forEach(wd => { const i = cur.wtiles.findIndex(t => !t.used && t.wd === wd); if (i >= 0) { cur.wtiles[i].used = true; cur.wslots.push(i); } });
+    updateWordWrite();
+    onWrongFinal();
+  }
+}
+
 /* end of round */
 const ACCNAME = { 2:'einen Partyhut', 3:'eine Sonnenbrille', 4:'eine Krone', 5:'eine Fliege' };
 function endRound() {
@@ -880,7 +1148,15 @@ function endRound() {
   const before = LV(R.startXp), after = LV(S.xp);
   const titles = { 3:'Perfekt! Zippo ist pappsatt.', 2:'Super! Zippo ist satt.', 1:'Gut gemacht! Zippo hat noch etwas Hunger.' };
   const goalMsg = (S.today >= GOAL && !S.claimed) ? `<div class="newbox"><b>Tagesziel geschafft!</b> Auf dem Startbildschirm wartet eine Schatzkiste.</div>` : '';
-  const lvMsg = after > before ? `<div class="newbox"><b>Level ${after}!</b> ${ACCNAME[after] ? 'Zippo bekommt ' + ACCNAME[after] + '.' : 'Zippo wird immer stärker.'}</div>` : '';
+  const lvExtras = [];
+  if (after > before) {
+    for (let l = before + 1; l <= after; l++) {
+      if (ACCNAME[l]) lvExtras.push('Zippo bekommt ' + ACCNAME[l] + '.');
+      const nb = BGS.find(b => b.lv === l); if (nb) lvExtras.push('Neuer Hintergrund: ' + nb.name + '!');
+      const np = PETS.find(p => p.lv === l); if (np) lvExtras.push('Neues Haustier: ' + np.name + '!');
+    }
+  }
+  const lvMsg = after > before ? `<div class="newbox"><b>Level ${after}!</b> ${lvExtras.length ? lvExtras.join(' ') : 'Zippo wird immer stärker.'}</div>` : '';
   const newMsg = R.newW.length ? `<div class="newbox"><b>Neu im Album:</b> ${R.newW.map(w => `<span class="wchip">${esc(w.en)}</span>`).join('')}</div>` : '';
   mode = 'result';
   window.scrollTo(0, 0);
@@ -913,12 +1189,13 @@ function parseProgress(txt) {
   const o = JSON.parse(json);
   const d = o && o.data ? o.data : o;
   if (!d || typeof d !== 'object' || typeof d.xp !== 'number') throw new Error('Das ist kein Zippo-Fortschritt.');
-  const keys = new Set(ALLW.map(w => w.key)), mastery = {}, stars = {};
+  const keys = new Set([...ALLW, ...PHRASES].map(w => w.key)), mastery = {}, stars = {};
   Object.entries(d.mastery || {}).forEach(([k, v]) => { if (keys.has(k)) mastery[k] = int(v, 0, 3); });
   Object.entries(d.stars || {}).forEach(([k, v]) => { if (/^[a-z]+(\.[a-z]+)?$/.test(k)) stars[k] = int(v, 0, 3); });
   return Object.assign(defState(), {
     xp:int(d.xp, 0, 1e7), mastery, stars, day:dayOk(d.day), today:int(d.today, 0, 1e5), claimed:!!d.claimed,
-    mood:FEEL.some(f => f.id === d.mood) ? d.mood : '', streak:int(d.streak, 0, 1e5), last:dayOk(d.last), sound:d.sound !== false
+    mood:FEEL.some(f => f.id === d.mood) ? d.mood : '', streak:int(d.streak, 0, 1e5), last:dayOk(d.last), sound:d.sound !== false,
+    bg:BGS.some(b => b.id === d.bg) ? d.bg : 'paper', pet:PETS.some(p => p.id === d.pet) ? d.pet : ''
   });
 }
 const setMsg = (t, err) => { const m = $('#xmsg'); if (m) { m.textContent = t; m.className = 'xmsg' + (err ? ' err' : ''); } };
@@ -990,6 +1267,23 @@ document.addEventListener('change', e => {
 /* ---------- modal ---------- */
 function modal(html) { const m = $('#modal'); m.innerHTML = `<div class="mcard" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; const b = $('#modal .btn'); b && b.focus(); }
 const closeModal = () => { $('#modal').hidden = true; };
+function openStyle() {
+  const lv = LV(S.xp), curPet = activePet();
+  const bgs = BGS.map(b => {
+    const ok = lv >= b.lv, on = S.bg === b.id;
+    return `<button class="pickitem ${ok ? (on ? 'on' : '') : 'off'}" ${ok ? `data-act="setBg" data-id="${b.id}"` : 'disabled'}>
+      <span class="sw" style="background:${b.col}"></span><b>${b.name}</b><span>${ok ? (on ? 'aktiv' : 'wählen') : 'ab Lv ' + b.lv}</span></button>`;
+  }).join('');
+  const pets = PETS.map(p => {
+    const ok = lv >= p.lv, on = curPet && curPet.id === p.id;
+    return `<button class="pickitem ${ok ? (on ? 'on' : '') : 'off'}" ${ok ? `data-act="setPet" data-id="${p.id}"` : 'disabled'}>
+      ${p.svg}<b>${p.name}</b><span>${ok ? (on ? 'aktiv' : 'wählen') : 'ab Lv ' + p.lv}</span></button>`;
+  }).join('');
+  modal(`<h2>Welt &amp; Haustier</h2>
+    <div class="picksec">Hintergrund (alle 5 Level)</div><div class="pickgrid">${bgs}</div>
+    <div class="picksec">Haustier (alle 7 Level)</div><div class="pickgrid">${pets}</div>
+    <div class="rbtns"><button class="btn primary" data-act="closeModal">Fertig</button></div>`);
+}
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
@@ -1007,9 +1301,22 @@ document.addEventListener('click', e => {
     case 'tile': pushTile(+t.dataset.i); break;
     case 'back': backOne(); break;
     case 'hint': doHint(); break;
+    case 'wtile': pushWordTile(+t.dataset.i); break;
+    case 'wback': backWord(); break;
+    case 'whint': doWordHint(); break;
     case 'thint': typeHint(); break;
     case 'next': if (cur && cur.done) nextQ(); break;
     case 'say': say(t.dataset.say); break;
+    case 'openStyle': openStyle(); break;
+    case 'setBg': S.bg = t.dataset.id; save(); applyBg(); openStyle(); break;
+    case 'setPet': S.pet = t.dataset.id; save(); openStyle(); if (mode === 'home') renderHome(); break;
+    case 'petSay': {
+      const p = activePet(); if (!p) break;
+      const line = pick(p.lines);
+      say(line); floatText(line, t);
+      const s = $('svg', t); if (s) { s.classList.remove('bounce'); void s.offsetWidth; s.classList.add('bounce'); }
+      break;
+    }
     case 'sound': S.sound = !S.sound; save(); renderHome(); break;
     case 'mood': {
       const w = FEEL.find(x => x.id === t.dataset.id);
