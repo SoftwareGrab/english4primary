@@ -73,6 +73,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .st path{fill:var(--sun);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 .st.off path{fill:#fff;fill-opacity:.55}
 .mixw .st.off path{fill:#4a4470}
+.row2{display:flex;flex-wrap:wrap;gap:10px}
 .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:26px;font-size:14px;color:var(--soft)}
 
 /* play */
@@ -85,6 +86,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .qbig{font-family:var(--display);font-size:clamp(42px,13vw,68px);line-height:1.05;overflow-wrap:anywhere}
 .qbig.sm{font-size:clamp(32px,9vw,46px)}
 .qface{width:150px}
+.sico{display:block;width:100%;height:auto}
 .spk{gap:6px}
 .spk svg{width:22px;height:22px}
 .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -98,8 +100,9 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .ans[disabled]{color:var(--ink);cursor:default}
 .ans.ok{background:var(--good)}
 .ans.no{background:var(--bad)}
-.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
-.slot{width:46px;height:60px;border-bottom:6px solid var(--ink);font:400 40px/60px var(--display);text-align:center}
+.slots{display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap;margin-top:6px;max-width:100%}
+.sword{display:flex;gap:6px;max-width:100%}
+.slot{flex:0 1 46px;min-width:20px;height:60px;border-bottom:6px solid var(--ink);font:400 clamp(26px,7.5vw,40px)/60px var(--display);text-align:center}
 .slots.done .slot{color:#128553}
 .tiles{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}
 .tile{width:60px;height:64px;font-family:var(--display);font-size:36px;background:var(--sun);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink)}
@@ -159,7 +162,13 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 /* modal, fx */
 .modal{position:fixed;inset:0;background:rgba(31,26,61,.55);display:grid;place-items:center;padding:20px;z-index:20}
 .mcard{background:var(--white);border:3px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:22px;max-width:420px;text-align:center}
+.mcard{width:min(460px,100%);max-height:92vh;overflow:auto}
 .mcard h2{font-size:30px;margin-bottom:6px}
+.mcard p{margin:6px 0;font-size:16px}
+.mcard textarea{width:100%;min-height:112px;margin:8px 0;padding:10px;font:13px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;resize:vertical}
+.mcard .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+.xmsg{min-height:1.4em;font-size:15px;color:var(--soft)}
+.xmsg.err{color:#b3202f}
 .mcard .rbtns{margin-top:16px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:30}
 .float{position:fixed;transform:translate(-50%,0);font-family:var(--display);font-size:30px;color:var(--ink);text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff;pointer-events:none;z-index:25}
@@ -181,7 +190,6 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 @media (max-width:420px){
   .hero{grid-template-columns:110px 1fr;gap:14px}
   .bubble .en{font-size:24px}
-  .slot{width:40px}
   .tile{width:54px;height:60px}
 }
 </style>
@@ -221,19 +229,26 @@ const NUMS = NUMW.map((en, i) => ({ id:'n' + (i + 1), n:i + 1, en, de:String(i +
 const BODY = [['eyes','Augen'],['nose','Nase'],['mouth','Mund'],['arm','Arm'],['hand','Hand'],['leg','Bein'],['knee','Knie'],['foot','Fuß'],['ears','Ohren'],['shoulders','Schultern']]
   .map(([en, de]) => ({ id:en, en, de, key:'b_' + en, world:'body' }));
 
+const SCHOOL = [['ruler','ruler','Lineal'],['folder','folder','Mappe'],['gluestick','glue stick','Klebestift'],['scissors','scissors','Schere'],['sharpener','pencil sharpener','Spitzer'],['rubber','rubber','Radiergummi'],['pencil','pencil','Bleistift'],['pen','pen','Kuli'],['book','book','Buch'],['schoolbag','schoolbag','Schultasche']]
+  .map(([id, en, de]) => ({ id, en, de, key:'s_' + id, world:'school' }));
+
+const COLORS = [['green','grün','#3fcf6b'],['orange','orange','#ff9a2e'],['pink','rosa','#ff8fc7'],['gray','grau','#9a9aa8'],['purple','lila','#8d63ff'],['brown','braun','#8a5a3c'],['white','weiß','#ffffff'],['black','schwarz','#15122b'],['yellow','gelb','#ffd21f'],['blue','blau','#2f8bff'],['red','rot','#ff3b4e']]
+  .map(([en, de, hex]) => ({ id:en, en, de, hex, key:'c_' + en, world:'colors' }));
+
 const W = {
   feelings:{ title:'Feelings', de:'Gefühle', color:'#ff8f98', words:FEEL },
-  typing:  { title:'Feelings tippen', de:'Mit der Tastatur schreiben, ganz ohne Buchstaben-Hilfe', color:'#9fe8c8', words:FEEL },
   numbers: { title:'Numbers',  de:'Zahlen 1 bis 10', color:'#5cc8ff', words:NUMS },
   body:    { title:'Body',     de:'Körperteile', color:'#ffd34d', words:BODY },
+  school:  { title:'School', de:'Schulsachen', color:'#9fe8c8', words:SCHOOL },
+  colors:  { title:'Colors', de:'Farben', color:'#ffb78a', words:COLORS },
   mix:     { title:'Challenge', de:'Alles gemischt', color:'#1f1a3d' }
 };
-const ALLW = [...FEEL, ...NUMS, ...BODY];
+const ALLW = [...FEEL, ...NUMS, ...BODY, ...SCHOOL, ...COLORS];
 const GOAL = 20;
 
 /* ---------- state ---------- */
 const KEY = 'zippo-hunger-v1';
-const defState = () => ({ xp:0, mastery:{}, stars:{ feelings:0, typing:0, numbers:0, body:0, mix:0 }, day:'', today:0, claimed:false, mood:'', streak:0, last:'', sound:true });
+const defState = () => ({ xp:0, mastery:{}, stars:{}, day:'', today:0, claimed:false, mood:'', streak:0, last:'', sound:true });
 let S = defState();
 try {
   const j = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -247,6 +262,7 @@ function rollDay() { const t = todayKey(); if (S.day !== t) { S.day = t; S.today
 const LV = xp => 1 + Math.floor(xp / 100);
 const streakNow = () => (S.last === todayKey() || S.last === yKey()) ? S.streak : 0;
 const mastered = w => (S.mastery[w.key] || 0) >= 3;
+const starsFor = (world, mode) => Math.max(S.stars[world + '.' + mode] || 0, mode === 'mix' ? (S.stars[world] || 0) : 0, (world === 'feelings' && mode === 'type') ? (S.stars.typing || 0) : 0);
 
 /* ---------- sound, speech, confetti ---------- */
 let AC;
@@ -368,6 +384,23 @@ function figure(hl, o = {}) {
   </g></svg>`;
 }
 
+/* ---------- school item icons ---------- */
+const SICON = {
+  ruler:`<g transform="rotate(-25 50 50)"><rect x="6" y="36" width="88" height="28" rx="5" fill="#ffd34d"/><path d="M18 36v11M30 36v7M42 36v11M54 36v7M66 36v11M78 36v7" fill="none"/></g>`,
+  folder:`<path d="M8 24 H38 L46 32 H92 V82 Q92 88 86 88 H14 Q8 88 8 82Z" fill="#5cc8ff"/><rect x="18" y="26" width="64" height="28" rx="2" fill="#fffdf8"/><path d="M8 46 H92 V82 Q92 88 86 88 H14 Q8 88 8 82Z" fill="#8fdcff"/>`,
+  gluestick:`<rect x="34" y="8" width="32" height="30" rx="7" fill="#5cc8ff"/><rect x="30" y="34" width="40" height="56" rx="8" fill="#ff6b78"/><rect x="30" y="54" width="40" height="18" fill="#fffdf8"/>`,
+  scissors:`<circle cx="34" cy="72" r="12" fill="#ff6b78"/><circle cx="34" cy="72" r="5" fill="#fffdf8"/><circle cx="66" cy="72" r="12" fill="#ff6b78"/><circle cx="66" cy="72" r="5" fill="#fffdf8"/><path d="M24 12 L34 8 L62 56 L54 64Z" fill="#e3e9f2"/><path d="M76 12 L66 8 L38 56 L46 64Z" fill="#e3e9f2"/><circle cx="50" cy="58" r="4" fill="#ffd34d"/>`,
+  sharpener:`<rect x="12" y="26" width="76" height="50" rx="12" fill="#ffd34d"/><circle cx="66" cy="51" r="11" fill="#1f1a3d"/><rect x="22" y="46" width="26" height="8" rx="4" fill="#dfe6ee"/><path d="M22 86 q8 -12 18 -2 q8 8 16 -2" fill="none" stroke="#e0a800"/>`,
+  rubber:`<g transform="rotate(-20 50 50)"><rect x="10" y="32" width="80" height="36" rx="8" fill="#ff9aa5"/><path d="M18 32 H44 V68 H18 Q10 68 10 60 V40 Q10 32 18 32Z" fill="#5cc8ff"/></g>`,
+  pencil:`<g transform="rotate(-35 50 50)"><rect x="24" y="38" width="50" height="24" fill="#ffd34d"/><path d="M24 38 L6 50 L24 62Z" fill="#f2c9a0"/><path d="M6 50 L12 46 L12 54Z" fill="#1f1a3d"/><rect x="74" y="38" width="8" height="24" fill="#c0c8d4"/><rect x="82" y="38" width="12" height="24" rx="5" fill="#ff9aa5"/><path d="M24 50 H74" fill="none" stroke="#e0a800" stroke-width="3"/></g>`,
+  pen:`<g transform="rotate(35 50 50)"><rect x="22" y="41" width="62" height="18" rx="7" fill="#5cc8ff"/><path d="M22 41 L6 50 L22 59Z" fill="#dfe6ee"/><path d="M50 41 V33 H70 V41" fill="none"/><rect x="84" y="44" width="8" height="12" rx="3" fill="#ff6b78"/></g>`,
+  book:`<rect x="18" y="10" width="64" height="80" rx="6" fill="#a98bff"/><path d="M18 16 Q18 10 24 10 H34 V90 H24 Q18 90 18 84Z" fill="#7a63e8"/><rect x="42" y="24" width="30" height="20" rx="3" fill="#fffdf8"/><path d="M47 32 H67M47 38 H62" fill="none"/>`,
+  schoolbag:`<path d="M38 22 Q38 8 50 8 Q62 8 62 22" fill="none" stroke-width="5"/><rect x="18" y="20" width="64" height="72" rx="16" fill="#ff6b78"/><path d="M18 40 Q18 20 36 20 H64 Q82 20 82 40 Q50 58 18 40Z" fill="#ff8f98"/><rect x="30" y="62" width="40" height="24" rx="8" fill="#ffd34d"/><circle cx="50" cy="48" r="4.5" fill="#ffd34d"/>`
+};
+const swatch = hex => `<svg class="sico" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10 C74 8 92 26 90 52 C88 78 68 92 46 90 C22 88 8 70 10 46 C12 24 28 12 50 10Z" fill="${hex}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="34" cy="30" rx="10" ry="6" fill="#fff" opacity=".45" transform="rotate(-30 34 30)"/></svg>`;
+const colorsIcon = `<svg viewBox="0 0 100 80" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5"><circle cx="34" cy="30" r="24" fill="#ff3b4e"/><circle cx="66" cy="30" r="24" fill="#ffd21f" fill-opacity=".9"/><circle cx="50" cy="54" r="24" fill="#2f8bff" fill-opacity=".85"/></g></svg>`;
+const schoolIcon = id => `<svg class="sico" viewBox="0 0 100 100" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${SICON[id]}</g></svg>`;
+
 /* ---------- small ui pieces ---------- */
 const STAR_D = 'M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.5 6 20.9l1.3-6.7-5-4.7 6.8-.8z';
 const starSvg = (on, cls = 'st') => `<svg class="${cls}${on ? '' : ' off'}" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_D}"/></svg>`;
@@ -385,7 +418,8 @@ function go(v, arg) {
   window.scrollTo(0, 0);
   if (v === 'home') renderHome();
   else if (v === 'album') renderAlbum();
-  else if (v === 'play') startRound(arg);
+  else if (v === 'modes') renderModes(arg);
+  else if (v === 'play') startRound(arg.world, arg.mode);
 }
 
 function homeBubble() {
@@ -404,16 +438,15 @@ function renderHome() {
   const got = ALLW.filter(mastered).length;
   const b = homeBubble();
   const goalDone = S.today >= GOAL;
-  const totalStars = Object.values(S.stars).reduce((a, c) => a + c, 0);
+  const totalStars = ['feelings', 'numbers', 'body', 'school', 'colors'].reduce((a, k) => a + MODES.reduce((b, m) => b + starsFor(k, m.id), 0), 0) + starsFor('mix', 'mix');
   const worldCard = k => {
     const w = W[k];
-    const KB = `<svg viewBox="0 0 64 44" aria-hidden="true"><rect x="3" y="4" width="58" height="36" rx="7" fill="#fff" stroke="${INK}" stroke-width="3"/><g fill="${INK}"><rect x="10" y="11" width="7" height="6" rx="1.5"/><rect x="21" y="11" width="7" height="6" rx="1.5"/><rect x="32" y="11" width="7" height="6" rx="1.5"/><rect x="43" y="11" width="7" height="6" rx="1.5"/><rect x="15" y="21" width="7" height="6" rx="1.5"/><rect x="26" y="21" width="7" height="6" rx="1.5"/><rect x="37" y="21" width="7" height="6" rx="1.5"/></g><rect x="16" y="31" width="32" height="5" rx="2" fill="${INK}"/></svg>`;
-    const ico = k === 'feelings' ? zippo('happy') : k === 'typing' ? KB : k === 'numbers' ? '<div class="num">1<br>2<br>3</div>' : figure('', { mini:true });
+    const ico = k === 'feelings' ? zippo('happy') : k === 'school' ? schoolIcon('schoolbag') : k === 'colors' ? colorsIcon : k === 'numbers' ? '<div class="num">1<br>2<br>3</div>' : figure('', { mini:true });
     const have = w.words.filter(mastered).length;
-    const sub = k === 'typing' ? w.de : `${w.de} · ${have} von ${w.words.length} gesammelt`;
-    return `<button class="world" style="background:${w.color}" data-act="play" data-world="${k}">
+    const best = Math.max(...MODES.map(m => starsFor(k, m.id)));
+    return `<button class="world" style="background:${w.color}" data-act="topic" data-world="${k}">
       <div class="ico">${ico}</div>
-      <div><div class="t">${w.title}</div><div class="s">${sub}</div>${starsRow(S.stars[k])}</div></button>`;
+      <div><div class="t">${w.title}</div><div class="s">${w.de} · ${have} von ${w.words.length} gesammelt</div>${starsRow(best)}</div></button>`;
   };
   view.innerHTML = `
   <div class="topbar">
@@ -438,20 +471,43 @@ function renderHome() {
     <div class="stat"><b>${totalStars}</b><span>Sterne</span></div>
   </section>
   <section class="worlds">
-    ${worldCard('feelings')}${worldCard('typing')}${worldCard('numbers')}${worldCard('body')}
-    <button class="world mixw" data-act="play" data-world="mix">
+    ${worldCard('feelings')}${worldCard('numbers')}${worldCard('body')}${worldCard('school')}${worldCard('colors')}
+    <button class="world mixw" data-act="play" data-world="mix" data-mode="mix">
       <div class="ico">${zippo('happy', 5)}</div>
-      <div><div class="t">Challenge</div><div class="s">Alles gemischt: 10 Aufgaben für Zippos Riesenhunger</div>${starsRow(S.stars.mix)}</div></button>
+      <div><div class="t">Challenge</div><div class="s">Alle Themen gemischt: 10 Aufgaben für Zippos Riesenhunger</div>${starsRow(starsFor('mix', 'mix'))}</div></button>
   </section>
   <button class="btn primary" style="width:100%" data-act="album">Wörter-Album: ${got} von ${ALLW.length}</button>
-  <div class="foot"><span>Dein Fortschritt wird in diesem Browser gespeichert.</span><button class="btn small" data-act="resetAsk">Fortschritt löschen</button></div>`;
+  <div class="foot"><span>Dein Fortschritt wird in diesem Browser gespeichert. Mit Export und Import nimmst du ihn auf ein anderes Gerät mit.</span>
+    <div class="row2"><button class="btn small" data-act="exportOpen">Exportieren</button><button class="btn small" data-act="importOpen">Importieren</button><button class="btn small" data-act="resetAsk">Löschen</button></div></div>`;
+}
+
+/* ----- modes ----- */
+const MODE_ICON = {
+  pick:`<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="${INK}" stroke-width="3"><rect x="5" y="5" width="26" height="26" rx="6" fill="#fff"/><rect x="35" y="5" width="26" height="26" rx="6" fill="#7be3a8"/><rect x="5" y="35" width="26" height="26" rx="6" fill="#fff"/><rect x="35" y="35" width="26" height="26" rx="6" fill="#fff"/></g></svg>`,
+  tiles:`<svg viewBox="0 0 76 30" aria-hidden="true"><g stroke="${INK}" stroke-width="2.5"><rect x="2" y="2" width="22" height="26" rx="6" fill="#ffc933"/><rect x="27" y="2" width="22" height="26" rx="6" fill="#ffc933"/><rect x="52" y="2" width="22" height="26" rx="6" fill="#ffc933"/></g><g font-family="Lilita One,sans-serif" font-size="20" text-anchor="middle" fill="${INK}"><text x="13" y="22">a</text><text x="38" y="22">b</text><text x="63" y="22">c</text></g></svg>`,
+  type:`<svg viewBox="0 0 64 44" aria-hidden="true"><rect x="3" y="4" width="58" height="36" rx="7" fill="#fff" stroke="${INK}" stroke-width="3"/><g fill="${INK}"><rect x="10" y="11" width="7" height="6" rx="1.5"/><rect x="21" y="11" width="7" height="6" rx="1.5"/><rect x="32" y="11" width="7" height="6" rx="1.5"/><rect x="43" y="11" width="7" height="6" rx="1.5"/><rect x="15" y="21" width="7" height="6" rx="1.5"/><rect x="26" y="21" width="7" height="6" rx="1.5"/><rect x="37" y="21" width="7" height="6" rx="1.5"/></g><rect x="16" y="31" width="32" height="5" rx="2" fill="${INK}"/></svg>`
+};
+const MODES = [
+  { id:'mix',   title:'Alles gemischt',   desc:'Auswählen, Buchstaben legen und Tippen im Wechsel' },
+  { id:'pick',  title:'Auswählen',        desc:'Tippe auf die richtige Antwort' },
+  { id:'tiles', title:'Buchstaben legen', desc:'Lege das Wort aus Buchstaben-Kacheln. Die Tastatur geht auch.' },
+  { id:'type',  title:'Tippen',           desc:'Schreibe das Wort mit der Tastatur, ganz ohne Hilfe' }
+];
+function renderModes(world) {
+  const w = W[world];
+  view.innerHTML = `
+  <div class="ahead"><h1>${w.title}</h1><button class="btn small" data-act="home">Zurück</button></div>
+  <p class="asub">${w.de}. Wie möchtest du üben?</p>
+  <div class="worlds">${MODES.map(m => `<button class="world" style="background:${w.color}" data-act="play" data-world="${world}" data-mode="${m.id}">
+    <div class="ico">${m.id === 'mix' ? zippo('happy') : MODE_ICON[m.id]}</div>
+    <div><div class="t">${m.title}</div><div class="s">${m.desc}</div>${starsRow(starsFor(world, m.id))}</div></button>`).join('')}</div>`;
 }
 
 /* ----- album ----- */
 function renderAlbum() {
   const card = w => {
     const m = Math.min(3, S.mastery[w.key] || 0), on = m >= 3;
-    const pic = w.world === 'feelings' ? zippo(w.id) : w.world === 'numbers' ? `<div class="numpic">${w.n}</div>` : figure(w.id, { mini:true });
+    const pic = w.world === 'feelings' ? zippo(w.id) : w.world === 'school' ? schoolIcon(w.id) : w.world === 'colors' ? swatch(w.hex) : w.world === 'numbers' ? `<div class="numpic">${w.n}</div>` : figure(w.id, { mini:true });
     return `<button class="acard ${on ? 'on' : 'off'}" ${on ? `data-act="say" data-say="${esc(w.en)}"` : 'disabled'}>
       <div class="apic">${pic}</div><div class="aname">${on ? esc(w.en) : '???'}</div>
       <div class="adots" aria-label="${m} von 3">${[0, 1, 2].map(i => `<i class="${i < m ? 'f' : ''}"></i>`).join('')}</div></button>`;
@@ -460,7 +516,7 @@ function renderAlbum() {
   view.innerHTML = `
   <div class="ahead"><h1>Wörter-Album</h1><button class="btn small" data-act="home">Zurück</button></div>
   <p class="asub">Beantworte ein Wort dreimal gleich richtig, dann leuchtet seine Karte auf. Tippe auf eine Karte, um das Wort zu hören.</p>
-  ${sec('feelings')}${sec('numbers')}${sec('body')}`;
+  ${sec('feelings')}${sec('numbers')}${sec('body')}${sec('school')}${sec('colors')}`;
 }
 
 /* ----- round building ----- */
@@ -480,33 +536,28 @@ function weightedSample(words, count) {
   }
   return out;
 }
-function makeQ(world, word, write) {
-  if (world === 'feelings') return { type: write ? 'f_write' : pick(['f_see', 'f_de2en', 'f_en2de']), word };
-  if (world === 'numbers')  return { type: write ? 'n_count' : pick(['n_read', 'n_readrev', 'n_seq']), word };
-  return { type: write ? 'b_write' : pick(['b_tap', 'b_label']), word };
+const PICKS = { feelings:['f_see', 'f_de2en', 'f_en2de'], numbers:['n_read', 'n_readrev', 'n_seq'], body:['b_tap', 'b_label'], school:['s_see', 's_de2en', 's_en2de'], colors:['c_see', 'c_de2en', 'c_en2de'] };
+function makeQ(word, kind) {
+  if (kind === 'tiles') return { type:'w_tiles', word };
+  if (kind === 'type') return { type:'w_type', word, face:Math.random() < .5 };
+  return { type:pick(PICKS[word.world]), word };
 }
-function buildRound(world) {
-  if (world === 'typing') {
-    return weightedSample(FEEL, 8).map(w => ({ type:'f_type', word:w, face:Math.random() < .5 }));
-  }
-  if (world !== 'mix') {
-    const ws = weightedSample(W[world].words, 8);
-    return ws.map((w, i) => makeQ(world, w, i >= 5));
-  }
-  const f = weightedSample(FEEL, 3), n = weightedSample(NUMS, 3), b = weightedSample(BODY, 4);
-  const choice = shuffle([
-    ...f.slice(0, 2).map(w => makeQ('feelings', w, false)),
-    ...n.slice(0, 2).map(w => makeQ('numbers', w, false)),
-    ...b.slice(0, 3).map(w => makeQ('body', w, false))
-  ]);
-  const writes = shuffle([makeQ('feelings', f[2], true), makeQ('numbers', n[2], true), makeQ('body', b[3], true)]);
-  return [...choice, ...writes];
+function kindsFor(mode, n) {
+  if (mode !== 'mix') return Array(n).fill(mode);
+  return [...Array(n - 4).fill('pick'), 'tiles', 'tiles', 'type', 'type'];
+}
+function buildRound(world, mode) {
+  const words = world === 'mix'
+    ? shuffle([...weightedSample(FEEL, 2), ...weightedSample(NUMS, 2), ...weightedSample(BODY, 2), ...weightedSample(SCHOOL, 2), ...weightedSample(COLORS, 2)])
+    : weightedSample(W[world].words, 8);
+  const kinds = kindsFor(mode, words.length);
+  return words.map((w, i) => makeQ(w, kinds[i]));
 }
 
 /* ----- play ----- */
-function startRound(world) {
-  const qs = buildRound(world);
-  R = { world, queue:qs.slice(), total:qs.length, done:0, first:0, combo:0, xp:0, newW:[], startXp:S.xp };
+function startRound(world, mode) {
+  const qs = buildRound(world, mode);
+  R = { world, mode, queue:qs.slice(), total:qs.length, done:0, first:0, combo:0, xp:0, newW:[], startXp:S.xp };
   mode = 'play';
   view.innerHTML = `
   <div class="phead">
@@ -536,98 +587,119 @@ function optsHtml(list) {
   return `<div class="answers">${shuffle(list).map(t => `<button class="btn ans" data-act="ans" data-val="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
 }
 function writeParts(target) {
-  const letters = [...target];
+  const flat = target.replace(/ /g, ''), letters = [...flat];
   let tiles = shuffle(letters);
-  if (letters.length > 1) { let g = 0; while (tiles.join('') === target && g++ < 20) tiles = shuffle(letters); }
-  cur.target = target; cur.tiles = tiles.map(ch => ({ ch, used:false })); cur.slots = []; cur.kind = 'write';
+  if (letters.length > 1) { let g = 0; while (tiles.join('') === flat && g++ < 20) tiles = shuffle(letters); }
+  cur.target = flat; cur.tiles = tiles.map(ch => ({ ch, used:false })); cur.slots = []; cur.kind = 'write';
+  let idx = 0;
+  const words = target.split(' ').map(wd => `<div class="sword">${[...wd].map(() => `<div class="slot" id="sl${idx++}"></div>`).join('')}</div>`).join('');
   return {
-    slots:`<div class="slots" id="slots">${letters.map((_, i) => `<div class="slot" id="sl${i}"></div>`).join('')}</div>`,
+    slots:`<div class="slots" id="slots">${words}</div>`,
     below:`<div class="tiles" id="tiles">${cur.tiles.map((t, i) => `<button class="tile" data-act="tile" data-i="${i}">${t.ch}</button>`).join('')}</div>
       <div class="tools"><button class="btn small" data-act="back">Zurück</button><button class="btn small" data-act="hint">Tipp</button></div>`
   };
 }
+const lenText = w => w.en.split(' ').map(x => x.length).join(' + ') + ' Buchstaben';
+function writePrompt(q, w, isType) {
+  const alt = isType && !q.face;
+  const de = small => `<div class="qbig${small ? ' sm' : ''}">${esc(w.de)}</div>`;
+  if (w.world === 'feelings') {
+    if (!isType) return `<div class="qface">${zippo(w.id)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    return alt ? `<div class="qhint">Schreibe auf Englisch:</div>${de(false)}` : `<div class="qface">${zippo(w.id)}</div><div class="qhint">Wie fühlt sich Zippo? Schreibe das englische Wort:</div>`;
+  }
+  if (w.world === 'school') {
+    if (!isType) return `<div class="qface">${schoolIcon(w.id)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    return alt ? `<div class="qhint">Schreibe auf Englisch:</div>${de(false)}` : `<div class="qface">${schoolIcon(w.id)}</div><div class="qhint">Was ist das? Schreibe das englische Wort:</div>`;
+  }
+  if (w.world === 'colors') {
+    if (!isType) return `<div class="qface">${swatch(w.hex)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    return alt ? `<div class="qhint">Schreibe auf Englisch:</div>${de(false)}` : `<div class="qface">${swatch(w.hex)}</div><div class="qhint">Welche Farbe ist das? Schreibe das englische Wort:</div>`;
+  }
+  if (w.world === 'numbers') {
+    if (alt) return `<div class="qhint">Schreibe die Zahl auf Englisch:</div><div class="qbig">${w.n}</div>`;
+    return `<div class="qhint">Zähle die Sterne. Schreibe die Zahl auf Englisch:</div><div class="starrow">${Array.from({ length:w.n }, () => starSvg(true)).join('')}</div>`;
+  }
+  return `${figure(w.id)}<div class="qhint">Schreibe das Wort auf Englisch:</div>`;
+}
 function renderQ() {
   const q = cur.q, w = q.word;
   let prompt = '', below = '';
+  const opt4 = (list, key) => optsHtml([w[key], ...others(list, w, 3).map(x => x[key])]);
   switch (q.type) {
-    case 'f_see': {
-      cur.answer = w.en;
-      prompt = `<div class="qface">${zippo(w.id)}</div><div class="qhint">Wie fühlt sich Zippo? Wähle das englische Wort.</div>`;
-      below = optsHtml([w.en, ...others(FEEL, w, 3).map(x => x.en)]);
-      break;
-    }
-    case 'f_de2en': {
-      cur.answer = w.en;
-      prompt = `<div class="qhint">Wie heißt das auf Englisch?</div><div class="qbig">${esc(w.de)}</div>`;
-      below = optsHtml([w.en, ...others(FEEL, w, 3).map(x => x.en)]);
-      break;
-    }
-    case 'f_en2de': {
-      cur.answer = w.de;
-      prompt = `<div class="qhint">Was heißt das auf Deutsch?</div><div class="qbig">${esc(w.en)}</div>${speakBtn(w.en)}`;
-      below = optsHtml([w.de, ...others(FEEL, w, 3).map(x => x.de)]);
-      break;
-    }
-    case 'f_write': {
+    case 'w_tiles': {
       const p = writeParts(w.en);
-      prompt = `<div class="qface">${zippo(w.id)}</div><div class="qhint">Schreibe auf Englisch:</div><div class="qbig sm">${esc(w.de)}</div>${p.slots}`;
+      prompt = writePrompt(q, w, false) + p.slots;
       below = p.below;
       break;
     }
-    case 'f_type': {
+    case 'w_type': {
       cur.kind = 'type';
-      prompt = q.face
-        ? `<div class="qface">${zippo(w.id)}</div><div class="qhint">Wie fühlt sich Zippo? Schreibe das englische Wort:</div>`
-        : `<div class="qhint">Schreibe auf Englisch:</div><div class="qbig">${esc(w.de)}</div>`;
+      prompt = writePrompt(q, w, true);
       below = `<form class="typeform" id="tf" autocomplete="off">
-          <input class="tinput" id="ti" type="text" enterkeyhint="done" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="14" aria-label="Englisches Wort">
+          <input class="tinput" id="ti" type="text" enterkeyhint="done" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="18" aria-label="Englisches Wort">
           <button class="btn primary" type="submit">Prüfen</button></form>
         <div class="tools"><button class="btn small" type="button" data-act="thint">Tipp</button></div>`;
       break;
     }
-    case 'n_read': {
+    case 'f_see':
+      cur.answer = w.en;
+      prompt = `<div class="qface">${zippo(w.id)}</div><div class="qhint">Wie fühlt sich Zippo? Wähle das englische Wort.</div>`;
+      below = opt4(FEEL, 'en'); break;
+    case 'f_de2en':
+      cur.answer = w.en;
+      prompt = `<div class="qhint">Wie heißt das auf Englisch?</div><div class="qbig">${esc(w.de)}</div>`;
+      below = opt4(FEEL, 'en'); break;
+    case 'f_en2de':
+      cur.answer = w.de;
+      prompt = `<div class="qhint">Was heißt das auf Deutsch?</div><div class="qbig">${esc(w.en)}</div>${speakBtn(w.en)}`;
+      below = opt4(FEEL, 'de'); break;
+    case 's_see':
+      cur.answer = w.en;
+      prompt = `<div class="qface">${schoolIcon(w.id)}</div><div class="qhint">Was ist das? Wähle das englische Wort.</div>`;
+      below = opt4(SCHOOL, 'en'); break;
+    case 's_de2en':
+      cur.answer = w.en;
+      prompt = `<div class="qhint">Wie heißt das auf Englisch?</div><div class="qbig sm">${esc(w.de)}</div>`;
+      below = opt4(SCHOOL, 'en'); break;
+    case 's_en2de':
+      cur.answer = w.de;
+      prompt = `<div class="qhint">Was heißt das auf Deutsch?</div><div class="qbig sm">${esc(w.en)}</div>${speakBtn(w.en)}`;
+      below = opt4(SCHOOL, 'de'); break;
+    case 'c_see':
+      cur.answer = w.en;
+      prompt = `<div class="qface">${swatch(w.hex)}</div><div class="qhint">Welche Farbe ist das? Wähle das englische Wort.</div>`;
+      below = opt4(COLORS, 'en'); break;
+    case 'c_de2en':
+      cur.answer = w.en;
+      prompt = `<div class="qhint">Wie heißt die Farbe auf Englisch?</div><div class="qbig">${esc(w.de)}</div>`;
+      below = opt4(COLORS, 'en'); break;
+    case 'c_en2de':
+      cur.answer = w.de;
+      prompt = `<div class="qhint">Was heißt das auf Deutsch?</div><div class="qbig">${esc(w.en)}</div>${speakBtn(w.en)}`;
+      below = opt4(COLORS, 'de'); break;
+    case 'n_read':
       cur.answer = w.de;
       prompt = `<div class="qhint">Welche Zahl ist das?</div><div class="qbig">${w.en}</div>${speakBtn(w.en)}`;
-      below = optsHtml([w.de, ...others(NUMS, w, 3).map(x => x.de)]);
-      break;
-    }
-    case 'n_readrev': {
+      below = opt4(NUMS, 'de'); break;
+    case 'n_readrev':
       cur.answer = w.en;
       prompt = `<div class="qhint">Wie schreibt man diese Zahl auf Englisch?</div><div class="qbig">${w.n}</div>`;
-      below = optsHtml([w.en, ...others(NUMS, w, 3).map(x => x.en)]);
-      break;
-    }
+      below = opt4(NUMS, 'en'); break;
     case 'n_seq': {
       cur.answer = w.en;
-      const lo = Math.max(1, w.n - 3), hi = Math.min(w.n, 7), s = lo + rnd(hi - lo + 1);
-      const chips = [0, 1, 2, 3].map(i => { const v = s + i; return v === w.n ? '<span class="chip gap">?</span>' : `<span class="chip">${NUMW[v - 1]}</span>`; }).join('');
+      const lo = Math.max(1, w.n - 3), hi = Math.min(w.n, 7), s0 = lo + rnd(hi - lo + 1);
+      const chips = [0, 1, 2, 3].map(i => { const v = s0 + i; return v === w.n ? '<span class="chip gap">?</span>' : `<span class="chip">${NUMW[v - 1]}</span>`; }).join('');
       prompt = `<div class="qhint">Welches Wort fehlt?</div><div class="chips">${chips}</div>`;
-      below = optsHtml([w.en, ...others(NUMS, w, 3).map(x => x.en)]);
-      break;
+      below = opt4(NUMS, 'en'); break;
     }
-    case 'n_count': {
-      const p = writeParts(w.en);
-      prompt = `<div class="qhint">Zähle die Sterne. Schreibe die Zahl auf Englisch:</div><div class="starrow">${Array.from({ length:w.n }, () => starSvg(true)).join('')}</div>${p.slots}`;
-      below = p.below;
-      break;
-    }
-    case 'b_tap': {
+    case 'b_tap':
       cur.kind = 'tap';
       prompt = `<div class="qhint">Tippe auf:</div><div class="qbig">${esc(w.en)}</div>${speakBtn(w.en)}${figure('')}`;
       break;
-    }
-    case 'b_label': {
+    case 'b_label':
       cur.answer = w.en;
       prompt = `<div class="qhint">Wie heißt dieser Körperteil auf Englisch?</div>${figure(w.id)}`;
-      below = optsHtml([w.en, ...others(BODY, w, 3).map(x => x.en)]);
-      break;
-    }
-    case 'b_write': {
-      const p = writeParts(w.en);
-      prompt = `${figure(w.id)}<div class="qhint">Schreibe das Wort auf Englisch:</div>${p.slots}`;
-      below = p.below;
-      break;
-    }
+      below = opt4(BODY, 'en'); break;
   }
   $('#qwrap').innerHTML = `<div class="qcard">${prompt}</div>${below}<div class="fb idle" id="fb" aria-live="polite"></div>`;
   progress();
@@ -687,17 +759,17 @@ function softMiss(msg) {
 }
 
 /* free typing (keyboard) */
-const ALT = { okay:['ok'] };
+const ALT = { okay:['ok'], gray:['grey'] };
 function checkType() {
   if (!cur || cur.done || cur.kind !== 'type') return;
   const ti = $('#ti'); if (!ti) return;
   const val = ti.value.toLowerCase().replace(/[^a-z]/g, '');
   if (!val) { ti.focus(); return; }
   const w = cur.q.word;
-  if (val === w.en || (ALT[w.en] || []).includes(val)) { ti.value = w.en; onCorrect(ti); return; }
+  if (val === w.en.replace(/ /g, '') || (ALT[w.en] || []).includes(val)) { ti.value = w.en; onCorrect(ti); return; }
   cur.tries++;
   if (cur.tries === 1) {
-    softMiss(`Fast! Das Wort hat ${w.en.length} Buchstaben. Probier es nochmal.`);
+    softMiss(`Fast! Das Wort hat ${lenText(w)}. Probier es nochmal.`);
     ti.classList.add('no', 'shake');
     setTimeout(() => { ti.classList.remove('no', 'shake'); ti.select(); }, 600);
   } else {
@@ -709,7 +781,7 @@ function typeHint() {
   if (!cur || cur.done || cur.kind !== 'type') return;
   cur.hint = true;
   const w = cur.q.word;
-  showFb('', `Es beginnt mit <b>${esc(w.en[0])}</b> und hat ${w.en.length} Buchstaben.`, false);
+  showFb('', `Es beginnt mit <b>${esc(w.en[0])}</b>. Das Wort hat ${lenText(w)}.`, false);
   const ti = $('#ti'); ti && ti.focus();
 }
 
@@ -800,7 +872,8 @@ function endRound() {
   const stars = errors <= 1 ? 3 : errors <= 3 ? 2 : 1;
   let bonus = 0;
   if (stars === 3) { bonus = 20; S.xp += bonus; R.xp += bonus; }
-  S.stars[R.world] = Math.max(S.stars[R.world] || 0, stars);
+  const sk = R.world + '.' + R.mode;
+  S.stars[sk] = Math.max(S.stars[sk] || 0, stars);
   const t = todayKey();
   if (S.last !== t) { S.streak = (S.last === yKey()) ? S.streak + 1 : 1; S.last = t; }
   save();
@@ -817,12 +890,102 @@ function endRound() {
     <div class="bigstars" aria-label="${stars} von 3 Sternen">${[1, 2, 3].map(i => `<span>${starSvg(i <= stars, i <= stars ? 'on' : '')}</span>`).join('')}</div>
     <p class="rline"><b>${R.first}</b> von ${R.total} gleich richtig · <b>+${R.xp} XP</b>${bonus ? ` (mit ${bonus} Bonus für fast fehlerfrei)` : ''}</p>
     ${newMsg}${lvMsg}${goalMsg}
-    <div class="rbtns"><button class="btn primary" data-act="play" data-world="${R.world}">Nochmal</button><button class="btn" data-act="home">Zum Start</button></div>
+    <div class="rbtns"><button class="btn primary" data-act="play" data-world="${R.world}" data-mode="${R.mode}">Nochmal</button>${R.world !== 'mix' ? `<button class="btn" data-act="topic" data-world="${R.world}">Anderer Modus</button>` : ''}<button class="btn" data-act="home">Zum Start</button></div>
   </section>`;
   $$('.bigstars svg.on').forEach((s, i) => { s.style.animationDelay = (i * .25) + 's'; });
   sfx.win();
   if (stars >= 2 || after > before) confetti();
 }
+
+/* ---------- export / import ---------- */
+const CODE_PREFIX = 'ZIPPO1:';
+const payload = () => ({ app:'zippo-hunger', v:1, exported:new Date().toISOString(), data:S });
+const b64 = t => btoa(unescape(encodeURIComponent(t)));
+const unb64 = t => decodeURIComponent(escape(atob(t)));
+const exportCode = () => CODE_PREFIX + b64(JSON.stringify(payload()));
+const int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v) || 0));
+const dayOk = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : '';
+function parseProgress(txt) {
+  txt = String(txt || '').trim();
+  if (!txt) throw new Error('Füge zuerst einen Code ein oder wähle eine Datei.');
+  let json = txt;
+  if (txt.startsWith(CODE_PREFIX)) json = unb64(txt.slice(CODE_PREFIX.length).replace(/\s+/g, ''));
+  const o = JSON.parse(json);
+  const d = o && o.data ? o.data : o;
+  if (!d || typeof d !== 'object' || typeof d.xp !== 'number') throw new Error('Das ist kein Zippo-Fortschritt.');
+  const keys = new Set(ALLW.map(w => w.key)), mastery = {}, stars = {};
+  Object.entries(d.mastery || {}).forEach(([k, v]) => { if (keys.has(k)) mastery[k] = int(v, 0, 3); });
+  Object.entries(d.stars || {}).forEach(([k, v]) => { if (/^[a-z]+(\.[a-z]+)?$/.test(k)) stars[k] = int(v, 0, 3); });
+  return Object.assign(defState(), {
+    xp:int(d.xp, 0, 1e7), mastery, stars, day:dayOk(d.day), today:int(d.today, 0, 1e5), claimed:!!d.claimed,
+    mood:FEEL.some(f => f.id === d.mood) ? d.mood : '', streak:int(d.streak, 0, 1e5), last:dayOk(d.last), sound:d.sound !== false
+  });
+}
+const setMsg = (t, err) => { const m = $('#xmsg'); if (m) { m.textContent = t; m.className = 'xmsg' + (err ? ' err' : ''); } };
+async function saveFile() {
+  const text = JSON.stringify(payload(), null, 1), name = 'zippo-fortschritt-' + todayKey() + '.json';
+  let dl = null;
+  try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) {}
+  try {
+    if (dl) {
+      try { await dl.save({ filename:name, data:text }); }
+      catch (e1) { await dl.save({ filename:name, data:new Blob([text], { type:'application/json' }) }); }
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type:'application/json' }));
+      a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    }
+    setMsg('Datei wird gespeichert.');
+  } catch (e) { setMsg('Speichern hat nicht geklappt. Kopiere stattdessen den Code.', true); }
+}
+async function copyCode() {
+  const ta = $('#codebox'); if (!ta) return;
+  ta.focus(); ta.select();
+  let ok = false;
+  try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (e) {}
+  if (!ok) { try { ok = document.execCommand('copy'); } catch (e) {} }
+  setMsg(ok ? 'Code kopiert.' : 'Der Code ist markiert. Kopiere ihn mit Strg+C oder halte ihn gedrückt.', !ok);
+}
+let pendingImport = null;
+function openExport() {
+  modal(`<h2>Fortschritt exportieren</h2>
+    <p>Kopiere den Code oder speichere die Datei. Auf einem anderen Gerät kannst du beides wieder importieren.</p>
+    <textarea id="codebox" readonly aria-label="Exportcode">${esc(exportCode())}</textarea>
+    <div class="row"><button class="btn small primary" data-act="copyCode">Code kopieren</button><button class="btn small" data-act="saveFile">Als Datei speichern</button></div>
+    <div class="xmsg" id="xmsg" aria-live="polite"></div>
+    <div class="rbtns"><button class="btn" data-act="closeModal">Fertig</button></div>`);
+}
+function openImport() {
+  modal(`<h2>Fortschritt importieren</h2>
+    <p>Füge den Code ein oder wähle die gespeicherte Datei.</p>
+    <textarea id="codebox" placeholder="ZIPPO1:..." aria-label="Importcode" spellcheck="false" autocapitalize="none" autocorrect="off"></textarea>
+    <div class="row"><label class="btn small" for="fileIn">Datei wählen</label><input type="file" id="fileIn" accept=".json,.txt,application/json,text/plain" hidden></div>
+    <div class="xmsg" id="xmsg" aria-live="polite"></div>
+    <div class="rbtns"><button class="btn" data-act="closeModal">Abbrechen</button><button class="btn primary" data-act="importCheck">Weiter</button></div>`);
+}
+function checkImport() {
+  const ta = $('#codebox');
+  try {
+    const n = parseProgress(ta ? ta.value : '');
+    pendingImport = n;
+    const got = ALLW.filter(w => (n.mastery[w.key] || 0) >= 3).length;
+    modal(`<h2>Ersetzen?</h2>
+      <p><b>Import:</b> Level ${LV(n.xp)}, ${got} von ${ALLW.length} Wörtern im Album.</p>
+      <p><b>Jetzt:</b> Level ${LV(S.xp)}, ${ALLW.filter(mastered).length} von ${ALLW.length} Wörtern im Album.</p>
+      <p>Der jetzige Fortschritt wird durch den Import ersetzt.</p>
+      <div class="rbtns"><button class="btn" data-act="closeModal">Abbrechen</button><button class="btn primary" data-act="importApply">Ja, ersetzen</button></div>`);
+  } catch (e) {
+    setMsg(e instanceof SyntaxError || e.name === 'InvalidCharacterError' ? 'Der Code ist nicht lesbar. Ist er vollständig kopiert?' : e.message, true);
+  }
+}
+document.addEventListener('change', e => {
+  if (e.target && e.target.id === 'fileIn' && e.target.files && e.target.files[0]) {
+    const r = new FileReader();
+    r.onload = () => { const ta = $('#codebox'); if (ta) ta.value = String(r.result || ''); setMsg('Datei geladen. Tippe auf Weiter.'); };
+    r.onerror = () => setMsg('Die Datei konnte nicht gelesen werden.', true);
+    r.readAsText(e.target.files[0]);
+  }
+});
 
 /* ---------- modal ---------- */
 function modal(html) { const m = $('#modal'); m.innerHTML = `<div class="mcard" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; const b = $('#modal .btn'); b && b.focus(); }
@@ -835,7 +998,8 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
   if (!t || t.disabled) return;
   switch (t.dataset.act) {
-    case 'play': closeModal(); go('play', t.dataset.world); break;
+    case 'play': closeModal(); go('play', { world:t.dataset.world, mode:t.dataset.mode || 'mix' }); break;
+    case 'topic': closeModal(); go('modes', t.dataset.world); break;
     case 'home': closeModal(); go('home'); break;
     case 'album': go('album'); break;
     case 'quit': go('home'); break;
@@ -861,6 +1025,15 @@ document.addEventListener('click', e => {
       sfx.win(); confetti();
       renderHome();
       modal(`<h2>Schatzkiste!</h2><p>Zippo schenkt dir <b>50 XP</b>. Danke fürs Üben heute!</p><div class="rbtns"><button class="btn primary" data-act="closeModal">Super</button></div>`);
+      break;
+    case 'exportOpen': openExport(); break;
+    case 'importOpen': openImport(); break;
+    case 'copyCode': copyCode(); break;
+    case 'saveFile': saveFile(); break;
+    case 'importCheck': checkImport(); break;
+    case 'importApply':
+      if (pendingImport) { S = pendingImport; pendingImport = null; save(); }
+      closeModal(); go('home');
       break;
     case 'closeModal': closeModal(); break;
     case 'resetAsk':
