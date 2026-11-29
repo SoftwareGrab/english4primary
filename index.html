@@ -105,6 +105,11 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .tile{width:60px;height:64px;font-family:var(--display);font-size:36px;background:var(--sun);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink)}
 .tile[disabled]{opacity:.25;box-shadow:none;transform:translateY(3px);cursor:default}
 .tools{display:flex;gap:12px;justify-content:center;margin-top:18px}
+.typeform{display:flex;gap:10px;margin-top:20px}
+.tinput{flex:1;min-width:0;font-family:var(--display);font-size:clamp(28px,8vw,38px);text-align:center;padding:6px 12px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)}
+.tinput.ok{background:var(--good)}
+.tinput.no{background:var(--bad)}
+.tinput:disabled{opacity:1;-webkit-text-fill-color:var(--ink)}
 .fb{min-height:76px;margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:3px solid var(--ink);border-radius:20px;padding:10px 14px;background:var(--white)}
 .fb.idle{visibility:hidden}
 .fb.good{background:var(--good)}
@@ -218,6 +223,7 @@ const BODY = [['eyes','Augen'],['nose','Nase'],['mouth','Mund'],['arm','Arm'],['
 
 const W = {
   feelings:{ title:'Feelings', de:'Gefühle', color:'#ff8f98', words:FEEL },
+  typing:  { title:'Feelings tippen', de:'Mit der Tastatur schreiben, ganz ohne Buchstaben-Hilfe', color:'#9fe8c8', words:FEEL },
   numbers: { title:'Numbers',  de:'Zahlen 1 bis 10', color:'#5cc8ff', words:NUMS },
   body:    { title:'Body',     de:'Körperteile', color:'#ffd34d', words:BODY },
   mix:     { title:'Challenge', de:'Alles gemischt', color:'#1f1a3d' }
@@ -227,7 +233,7 @@ const GOAL = 20;
 
 /* ---------- state ---------- */
 const KEY = 'zippo-hunger-v1';
-const defState = () => ({ xp:0, mastery:{}, stars:{ feelings:0, numbers:0, body:0, mix:0 }, day:'', today:0, claimed:false, mood:'', streak:0, last:'', sound:true });
+const defState = () => ({ xp:0, mastery:{}, stars:{ feelings:0, typing:0, numbers:0, body:0, mix:0 }, day:'', today:0, claimed:false, mood:'', streak:0, last:'', sound:true });
 let S = defState();
 try {
   const j = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -401,11 +407,13 @@ function renderHome() {
   const totalStars = Object.values(S.stars).reduce((a, c) => a + c, 0);
   const worldCard = k => {
     const w = W[k];
-    const ico = k === 'feelings' ? zippo('happy') : k === 'numbers' ? '<div class="num">1<br>2<br>3</div>' : figure('', { mini:true });
+    const KB = `<svg viewBox="0 0 64 44" aria-hidden="true"><rect x="3" y="4" width="58" height="36" rx="7" fill="#fff" stroke="${INK}" stroke-width="3"/><g fill="${INK}"><rect x="10" y="11" width="7" height="6" rx="1.5"/><rect x="21" y="11" width="7" height="6" rx="1.5"/><rect x="32" y="11" width="7" height="6" rx="1.5"/><rect x="43" y="11" width="7" height="6" rx="1.5"/><rect x="15" y="21" width="7" height="6" rx="1.5"/><rect x="26" y="21" width="7" height="6" rx="1.5"/><rect x="37" y="21" width="7" height="6" rx="1.5"/></g><rect x="16" y="31" width="32" height="5" rx="2" fill="${INK}"/></svg>`;
+    const ico = k === 'feelings' ? zippo('happy') : k === 'typing' ? KB : k === 'numbers' ? '<div class="num">1<br>2<br>3</div>' : figure('', { mini:true });
     const have = w.words.filter(mastered).length;
+    const sub = k === 'typing' ? w.de : `${w.de} · ${have} von ${w.words.length} gesammelt`;
     return `<button class="world" style="background:${w.color}" data-act="play" data-world="${k}">
       <div class="ico">${ico}</div>
-      <div><div class="t">${w.title}</div><div class="s">${w.de} · ${have} von ${w.words.length} gesammelt</div>${starsRow(S.stars[k])}</div></button>`;
+      <div><div class="t">${w.title}</div><div class="s">${sub}</div>${starsRow(S.stars[k])}</div></button>`;
   };
   view.innerHTML = `
   <div class="topbar">
@@ -430,7 +438,7 @@ function renderHome() {
     <div class="stat"><b>${totalStars}</b><span>Sterne</span></div>
   </section>
   <section class="worlds">
-    ${worldCard('feelings')}${worldCard('numbers')}${worldCard('body')}
+    ${worldCard('feelings')}${worldCard('typing')}${worldCard('numbers')}${worldCard('body')}
     <button class="world mixw" data-act="play" data-world="mix">
       <div class="ico">${zippo('happy', 5)}</div>
       <div><div class="t">Challenge</div><div class="s">Alles gemischt: 10 Aufgaben für Zippos Riesenhunger</div>${starsRow(S.stars.mix)}</div></button>
@@ -478,6 +486,9 @@ function makeQ(world, word, write) {
   return { type: write ? 'b_write' : pick(['b_tap', 'b_label']), word };
 }
 function buildRound(world) {
+  if (world === 'typing') {
+    return weightedSample(FEEL, 8).map(w => ({ type:'f_type', word:w, face:Math.random() < .5 }));
+  }
   if (world !== 'mix') {
     const ws = weightedSample(W[world].words, 8);
     return ws.map((w, i) => makeQ(world, w, i >= 5));
@@ -563,6 +574,17 @@ function renderQ() {
       below = p.below;
       break;
     }
+    case 'f_type': {
+      cur.kind = 'type';
+      prompt = q.face
+        ? `<div class="qface">${zippo(w.id)}</div><div class="qhint">Wie fühlt sich Zippo? Schreibe das englische Wort:</div>`
+        : `<div class="qhint">Schreibe auf Englisch:</div><div class="qbig">${esc(w.de)}</div>`;
+      below = `<form class="typeform" id="tf" autocomplete="off">
+          <input class="tinput" id="ti" type="text" enterkeyhint="done" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="14" aria-label="Englisches Wort">
+          <button class="btn primary" type="submit">Prüfen</button></form>
+        <div class="tools"><button class="btn small" type="button" data-act="thint">Tipp</button></div>`;
+      break;
+    }
     case 'n_read': {
       cur.answer = w.de;
       prompt = `<div class="qhint">Welche Zahl ist das?</div><div class="qbig">${w.en}</div>${speakBtn(w.en)}`;
@@ -609,6 +631,7 @@ function renderQ() {
   }
   $('#qwrap').innerHTML = `<div class="qcard">${prompt}</div>${below}<div class="fb idle" id="fb" aria-live="polite"></div>`;
   progress();
+  const ti = $('#ti'); if (ti) ti.focus({ preventScroll:true });
 }
 function showFb(kind, html, withBtn) {
   const fb = $('#fb'); if (!fb) return;
@@ -642,6 +665,7 @@ function onCorrect(anchor) {
   floatText('+' + gain + ' XP', anchor || $('.qcard'));
   progress();
   if (cur.kind === 'write') $('#slots') && $('#slots').classList.add('done');
+  if (cur.kind === 'type') { const ti = $('#ti'); if (ti) { ti.disabled = true; ti.classList.add('ok'); } }
   showFb('good', `Richtig! ${pair(w)}`, true);
   timer = setTimeout(() => { if (mode === 'play' && cur && cur.done) nextQ(); }, 1700);
 }
@@ -656,10 +680,37 @@ function onWrongFinal() {
   progress();
   showFb('bad', `Fast! Richtig ist ${pair(w)}`, true);
 }
-function softMiss() {
+function softMiss(msg) {
   if (!cur.failed) { cur.failed = true; R.combo = 0; progress(); }
   sfx.no(); setZ('sad');
-  showFb('bad', 'Fast! Probier es nochmal.', false);
+  showFb('bad', msg || 'Fast! Probier es nochmal.', false);
+}
+
+/* free typing (keyboard) */
+const ALT = { okay:['ok'] };
+function checkType() {
+  if (!cur || cur.done || cur.kind !== 'type') return;
+  const ti = $('#ti'); if (!ti) return;
+  const val = ti.value.toLowerCase().replace(/[^a-z]/g, '');
+  if (!val) { ti.focus(); return; }
+  const w = cur.q.word;
+  if (val === w.en || (ALT[w.en] || []).includes(val)) { ti.value = w.en; onCorrect(ti); return; }
+  cur.tries++;
+  if (cur.tries === 1) {
+    softMiss(`Fast! Das Wort hat ${w.en.length} Buchstaben. Probier es nochmal.`);
+    ti.classList.add('no', 'shake');
+    setTimeout(() => { ti.classList.remove('no', 'shake'); ti.select(); }, 600);
+  } else {
+    ti.value = w.en; ti.disabled = true; ti.classList.add('ok');
+    onWrongFinal();
+  }
+}
+function typeHint() {
+  if (!cur || cur.done || cur.kind !== 'type') return;
+  cur.hint = true;
+  const w = cur.q.word;
+  showFb('', `Es beginnt mit <b>${esc(w.en[0])}</b> und hat ${w.en.length} Buchstaben.`, false);
+  const ti = $('#ti'); ti && ti.focus();
 }
 
 /* choice */
@@ -792,6 +843,7 @@ document.addEventListener('click', e => {
     case 'tile': pushTile(+t.dataset.i); break;
     case 'back': backOne(); break;
     case 'hint': doHint(); break;
+    case 'thint': typeHint(); break;
     case 'next': if (cur && cur.done) nextQ(); break;
     case 'say': say(t.dataset.say); break;
     case 'sound': S.sound = !S.sound; save(); renderHome(); break;
@@ -817,6 +869,7 @@ document.addEventListener('click', e => {
     case 'resetYes': S = defState(); save(); closeModal(); go('home'); break;
   }
 });
+document.addEventListener('submit', e => { e.preventDefault(); checkType(); });
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || mode !== 'play' || !cur) return;
   if (e.key === 'Enter') { if (cur.done && document.activeElement && document.activeElement.dataset.act !== 'next') nextQ(); return; }
