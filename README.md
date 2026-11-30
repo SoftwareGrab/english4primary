@@ -56,7 +56,3 @@ Die Skripte in `tests/` nutzen Playwright und Chrome (Pfad in den Skripten: `/us
 - `clash.js`: ähnliche Körperteile erscheinen nie gemeinsam in der Auswahl
 
 Die Skripte laden `playwright-core` aus der globalen npm-Installation von `@playwright/mcp`; die Pfade müssen ggf. angepasst werden. Screenshots landen in `/tmp`.
-
-## Bekannte Schwächen
-
-- Die Pfeil-Position (immer von links) ist nicht für jedes Körperteil visuell geprüft.
