@@ -28,7 +28,15 @@ Der Fortschritt liegt im `localStorage` (Schlüssel `zippo-hunger-v1`). Über di
 
 ## Aufbau
 
-Eine einzige Datei `index.html` (HTML, CSS, JS in einer IIFE). Zippo und die Körperfigur sind SVG im Code. Neue Wörter kommen in die Listen `FEEL`, `NUMS`, `BODY`, `SCHOOL`, `COLORS`, `POSITIONS` und `PHRASES`; Gesichter für Feelings stehen in `FACES`.
+Kein Build-Schritt: `index.html` bindet `styles.css` und die Skripte in `src/` per `<script defer>` ein (läuft sowohl auf GitHub Pages als auch lokal per `file://`).
+
+- `index.html`: HTML-Gerüst
+- `styles.css`: komplettes Design
+- `src/data.js`: Wörter, Phrasen (`FEEL`, `NUMS`, `BODY`, `SCHOOL`, `COLORS`, `POSITIONS`, `PHRASES`), `CLASH_PAIRS` und Helfer
+- `src/state.js`: `localStorage`-Stand, Level-Berechnung, Hintergründe (`BGS`), Haustiere (`PETS`), Audio/Sprachausgabe
+- `src/svg.js`: Zippo (`FACES`, `ACC`), Körperfigur, Schul- & Positions-Icons, Modus-Icons
+- `src/game.js`: Rundenbau, Fragetypen, Kachel-Engine, Rundenende
+- `src/app.js`: Startseite, Modi, Wörter-Album, Export/Import, Modals und Events
 
 ## Tests
 
@@ -42,6 +50,4 @@ Die Skripte laden `playwright-core` aus der globalen npm-Installation von `@play
 
 ## Bekannte Schwächen
 
-- Alles in einer Datei, unbequem für Wartung und Review.
 - Die Pfeil-Position (immer von links) ist nicht für jedes Körperteil visuell geprüft.
-- Ungenutzter Code aus entfernten Funktionen wurde nicht systematisch gesucht.
