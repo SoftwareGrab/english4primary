@@ -15,7 +15,7 @@ const APP = 'file://' + require('path').resolve(__dirname, '../index.html');
      const key=info.x+','+info.y;
      if(!seen[key]){seen[key]=1;await p.screenshot({path:'/tmp/arrow'+Object.keys(seen).length+'.png'});}
    }
-   const a=await p.$$('.ans'); if(a.length) await a[0].click({timeout:1500}).catch(()=>{}); else { const q=await p.$$('.fig .part'); if(q.length) await q[0].dispatchEvent('click'); }
+   const a=await p.$$('.ans'); if(a.length) await a[0].click({timeout:1500}).catch(()=>{});
    await p.waitForTimeout(1900);
   }
   if(await p.$('.result')) await p.goto(APP);

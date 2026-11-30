@@ -20,7 +20,6 @@ const issues=[]; const log=(...a)=>console.log(...a);
         if(document.querySelector('.wtile')) return 'phrasetiles';
         if(document.querySelector('.tile')) return 'tiles';
         if(document.querySelector('.ans')) return 'choice';
-        if(document.querySelector('.fig .part')) return 'tap';
         return 'none';});
       kinds[kind]=(kinds[kind]||0)+1;
       const key=await qkey();
@@ -39,14 +38,6 @@ const issues=[]; const log=(...a)=>console.log(...a);
         const want=cache[key];
         if(want){ await p.fill('#ti',want); await p.keyboard.press('Enter'); }
         else { await p.fill('#ti','zzz'); await p.keyboard.press('Enter'); await p.fill('#ti','qqq'); await p.keyboard.press('Enter'); const v=await p.inputValue('#ti'); if(v && v!=='qqq') cache[key]=v; }
-      } else if(kind==='tap'){
-        const w=(await p.evaluate(()=>{const q=document.querySelector('.qbig'); return q?q.textContent.trim():'';}));
-        const groups = await p.$$('.fig .part'); let found=0;
-        for(const g of groups){ const parts=(await g.getAttribute('data-parts')||'').split(','); if(!parts.includes(w)) continue; found++;
-          const bb=await g.evaluate(el=>{const r=el.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]});
-          await g.evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true})));
-          if(await p.$('.fb.good')) break; }
-        if(!found) issues.push(label+' tap: no part group for "'+w+'"');
       } else { issues.push(label+' unknown question kind: '+key); break; }
       try{ await p.waitForSelector('.fb:not(.idle), .result',{timeout:3000}); }catch(e){ issues.push(label+' stuck kind='+kind+' q='+key); break; }
       if(await p.$('[data-act=next]')) await p.click('[data-act=next]',{timeout:1500}).catch(()=>{});

@@ -145,11 +145,8 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 /* body figure */
 .fig{display:block;margin:0 auto;height:min(34vh,290px);width:auto;max-width:100%}
 .fig.mini{height:92px}
-
-.fig .part:hover .s{filter:brightness(1.08)}
+.fig .part.hl .s{fill:#ffd34d}
 .fig .pointer{animation:nudge .6s ease-in-out infinite alternate}
-.fig .part.ok .s{animation:none;fill:#7be3a8}
-.fig .part.no .s{animation:none;fill:#ff9aa5}
 
 /* result */
 .result{text-align:center}
@@ -290,58 +287,58 @@ const WORLD_KEYS = ['feelings', 'numbers', 'body', 'school', 'colors', 'position
 const ALLW = [...FEEL, ...NUMS, ...BODY, ...SCHOOL, ...COLORS, ...POSITIONS];
 const PHRASES = [
   // Feelings
-  ['feelings','I am happy.','Ich bin glücklich.',['I am ','happy','.'],['sad','tired','angry']],
-  ['feelings','I am sad.','Ich bin traurig.',['I am ','sad','.'],['happy','fine','scared']],
-  ['feelings','I am tired.','Ich bin müde.',['I am ','tired','.'],['happy','angry','okay']],
-  ['feelings','I am angry.','Ich bin wütend.',['I am ','angry','.'],['sad','fine','tired']],
-  ['feelings','I am sick.','Ich bin krank.',['I am ','sick','.'],['happy','fine','okay']],
-  ['feelings','I am bored.','Mir ist langweilig.',['I am ','bored','.'],['tired','happy','sad']],
-  ['feelings','I am excited.','Ich bin aufgeregt.',['I am ','excited','.'],['sad','tired','okay']],
-  ['feelings','I am relaxed.','Ich bin entspannt.',['I am ','relaxed','.'],['angry','scared','sick']],
-  ['feelings','I am scared.','Ich habe Angst.',['I am ','scared','.'],['happy','okay','fine']],
-  ['feelings','How are you?','Wie geht es dir?',['How ','are',' you?'],['is','am','do']],
-  ['feelings','I am fine, thank you.','Mir geht es gut, danke.',['I am ','fine',', thank you.'],['sad','scared','angry']],
+  ['f_happy','feelings','I am happy.','Ich bin glücklich.',['I am ','happy','.'],['sad','tired','angry']],
+  ['f_sad','feelings','I am sad.','Ich bin traurig.',['I am ','sad','.'],['happy','fine','scared']],
+  ['f_tired','feelings','I am tired.','Ich bin müde.',['I am ','tired','.'],['happy','angry','okay']],
+  ['f_angry','feelings','I am angry.','Ich bin wütend.',['I am ','angry','.'],['sad','fine','tired']],
+  ['f_sick','feelings','I am sick.','Ich bin krank.',['I am ','sick','.'],['happy','fine','okay']],
+  ['f_bored','feelings','I am bored.','Mir ist langweilig.',['I am ','bored','.'],['tired','happy','sad']],
+  ['f_excited','feelings','I am excited.','Ich bin aufgeregt.',['I am ','excited','.'],['sad','tired','okay']],
+  ['f_relaxed','feelings','I am relaxed.','Ich bin entspannt.',['I am ','relaxed','.'],['angry','scared','sick']],
+  ['f_scared','feelings','I am scared.','Ich habe Angst.',['I am ','scared','.'],['happy','okay','fine']],
+  ['f_how','feelings','How are you?','Wie geht es dir?',['How ','are',' you?'],['is','am','do']],
+  ['f_fine','feelings','I am fine, thank you.','Mir geht es gut, danke.',['I am ','fine',', thank you.'],['sad','scared','angry']],
   // Numbers
-  ['numbers','I am seven.','Ich bin sieben.',['I am ','seven','.'],['three','ten','one']],
-  ['numbers','I am eight.','Ich bin acht.',['I am ','eight','.'],['two','five','nine']],
-  ['numbers','I have two books.','Ich habe zwei Bücher.',['I have ','two',' books.'],['six','nine','ten']],
-  ['numbers','I have three pens.','Ich habe drei Kulis.',['I have ','three',' pens.'],['one','seven','eight']],
-  ['numbers','Count to ten!','Zähl bis zehn!',['Count to ','ten','!'],['two','four','six']],
-  ['numbers','Show me five!','Zeig mir fünf!',['Show me ','five','!'],['one','eight','nine']],
+  ['n_seven','numbers','I am seven.','Ich bin sieben.',['I am ','seven','.'],['three','ten','one']],
+  ['n_eight','numbers','I am eight.','Ich bin acht.',['I am ','eight','.'],['two','five','nine']],
+  ['n_twobooks','numbers','I have two books.','Ich habe zwei Bücher.',['I have ','two',' books.'],['six','nine','ten']],
+  ['n_threepens','numbers','I have three pens.','Ich habe drei Kulis.',['I have ','three',' pens.'],['one','seven','eight']],
+  ['n_countten','numbers','Count to ten!','Zähl bis zehn!',['Count to ','ten','!'],['two','four','six']],
+  ['n_showfive','numbers','Show me five!','Zeig mir fünf!',['Show me ','five','!'],['one','eight','nine']],
   // Body (exact user phrases)
-  ['body','Stretch your arms.','Streck deine Arme aus.',['Stretch your ','arms','.'],['legs','feet','teeth']],
-  ['body','Stretch your legs.','Streck deine Beine aus.',['Stretch your ','legs','.'],['arms','hands','hair']],
-  ['body','Shake your hands.','Schüttle deine Hände.',['Shake your ','hands','.'],['feet','face','mouth']],
-  ['body','Shake your fingers.','Schüttle deine Finger.',['Shake your ','fingers','.'],['legs','teeth','hair']],
-  ['body','Shake your feet.','Schüttle deine Füße.',['Shake your ','feet','.'],['arms','face','mouth']],
-  ['body','Go into the bathroom.','Geh ins Badezimmer.',['Go into the ','bathroom','.'],['schoolbag','pencil case','book']],
-  ['body','Wash your face.','Wasch dein Gesicht.',['Wash your ','face','.'],['teeth','legs','feet']],
-  ['body','Brush your hair.','Bürste deine Haare.',['Brush your ','hair','.'],['hands','feet','mouth']],
-  ['body','Brush your teeth.','Putz deine Zähne.',['Brush your ','teeth','.'],['arms','legs','face']],
-  ['body','Open your mouth.','Mach deinen Mund auf.',['Open your ','mouth','.'],['hair','fingers','feet']],
-  ['body','Say: Good morning!','Sag: Guten Morgen!',['Say: Good ','morning','!',],['night','book','happy']],
+  ['b_stretcharms','body','Stretch your arms.','Streck deine Arme aus.',['Stretch your ','arms','.'],['legs','feet','teeth']],
+  ['b_stretchlegs','body','Stretch your legs.','Streck deine Beine aus.',['Stretch your ','legs','.'],['arms','hands','hair']],
+  ['b_shakehands','body','Shake your hands.','Schüttle deine Hände.',['Shake your ','hands','.'],['feet','face','mouth']],
+  ['b_shakefingers','body','Shake your fingers.','Schüttle deine Finger.',['Shake your ','fingers','.'],['legs','teeth','hair']],
+  ['b_shakefeet','body','Shake your feet.','Schüttle deine Füße.',['Shake your ','feet','.'],['arms','face','mouth']],
+  ['b_bathroom','body','Go into the bathroom.','Geh ins Badezimmer.',['Go into the ','bathroom','.'],['schoolbag','pencil case','book']],
+  ['b_washface','body','Wash your face.','Wasch dein Gesicht.',['Wash your ','face','.'],['teeth','legs','feet']],
+  ['b_brushhair','body','Brush your hair.','Bürste deine Haare.',['Brush your ','hair','.'],['hands','feet','mouth']],
+  ['b_brushteeth','body','Brush your teeth.','Putz deine Zähne.',['Brush your ','teeth','.'],['arms','legs','face']],
+  ['b_openmouth','body','Open your mouth.','Mach deinen Mund auf.',['Open your ','mouth','.'],['hair','fingers','feet']],
+  ['b_goodmorning','body','Say: Good morning!','Sag: Guten Morgen!',['Say: Good ','morning','!',],['night','book','happy']],
   // School (exact user phrases)
-  ['school','The pencil case is under the schoolbag.','Das Federpennal ist unter der Schultasche.',['The pencil case is ','under',' the schoolbag.'],['on','in','behind']],
-  ['school','The rubber is in the pencil case.','Der Radiergummi ist im Federpennal.',['The rubber is ','in',' the pencil case.'],['on','under','next to']],
-  ['school','The glue stick is on the book.','Der Klebestift ist auf dem Buch.',['The glue stick is ','on',' the book.'],['under','in','behind']],
-  ['school','The pencil is on the book.','Der Bleistift ist auf dem Buch.',['The ','pencil',' is on the book.'],['ruler','rubber','folder']],
-  ['school','The ruler is under the folder.','Das Lineal ist unter der Mappe.',['The ruler is ','under',' the folder.'],['on','in','between']],
+  ['s_casebag','school','The pencil case is under the schoolbag.','Das Federpennal ist unter der Schultasche.',['The pencil case is ','under',' the schoolbag.'],['on','in','behind']],
+  ['s_rubbercase','school','The rubber is in the pencil case.','Der Radiergummi ist im Federpennal.',['The rubber is ','in',' the pencil case.'],['on','under','next to']],
+  ['s_gluebook','school','The glue stick is on the book.','Der Klebestift ist auf dem Buch.',['The glue stick is ','on',' the book.'],['under','in','behind']],
+  ['s_pencilbook','school','The pencil is on the book.','Der Bleistift ist auf dem Buch.',['The ','pencil',' is on the book.'],['ruler','rubber','folder']],
+  ['s_rulerfolder','school','The ruler is under the folder.','Das Lineal ist unter der Mappe.',['The ruler is ','under',' the folder.'],['on','in','between']],
   // Colors
-  ['colors','It is red.','Es ist rot.',['It is ','red','.'],['blue','green','yellow']],
-  ['colors','It is blue.','Es ist blau.',['It is ','blue','.'],['red','black','white']],
-  ['colors','It is green.','Es ist grün.',['It is ','green','.'],['orange','pink','gray']],
-  ['colors','My bag is yellow.','Meine Tasche ist gelb.',['My bag is ','yellow','.'],['brown','purple','black']],
-  ['colors','I like purple.','Ich mag Lila.',['I like ','purple','.'],['gray','white','green']],
-  ['colors','The sun is yellow.','Die Sonne ist gelb.',['The sun is ','yellow','.'],['blue','black','purple']],
+  ['c_red','colors','It is red.','Es ist rot.',['It is ','red','.'],['blue','green','yellow']],
+  ['c_blue','colors','It is blue.','Es ist blau.',['It is ','blue','.'],['red','black','white']],
+  ['c_green','colors','It is green.','Es ist grün.',['It is ','green','.'],['orange','pink','gray']],
+  ['c_bagyellow','colors','My bag is yellow.','Meine Tasche ist gelb.',['My bag is ','yellow','.'],['brown','purple','black']],
+  ['c_likepurple','colors','I like purple.','Ich mag Lila.',['I like ','purple','.'],['gray','white','green']],
+  ['c_sunyellow','colors','The sun is yellow.','Die Sonne ist gelb.',['The sun is ','yellow','.'],['blue','black','purple']],
   // Positions
-  ['positions','It is on the table.','Es ist auf dem Tisch.',['It is ','on',' the table.'],['under','in','behind']],
-  ['positions','It is under the chair.','Es ist unter dem Stuhl.',['It is ','under',' the chair.'],['on','in','next to']],
-  ['positions','It is in the bag.','Es ist in der Tasche.',['It is ','in',' the bag.'],['on','under','behind']],
-  ['positions','It is in front of the box.','Es ist vor der Kiste.',['It is ','in front of',' the box.'],['behind','under','in']],
-  ['positions','It is behind the door.','Es ist hinter der Tür.',['It is ','behind',' the door.'],['in front of','on','in']],
-  ['positions','It is next to the book.','Es ist neben dem Buch.',['It is ','next to',' the book.'],['in','under','between']],
-  ['positions','It is between the books.','Es ist zwischen den Büchern.',['It is ','between',' the books.'],['on','in','behind']]
-].map(([world, en, de, gap, opts], i) => ({ id:'ph' + i, world, en, de, gap, opts, key:'ph_' + world + '_' + i, isPhrase:true }));
+  ['p_ontable','positions','It is on the table.','Es ist auf dem Tisch.',['It is ','on',' the table.'],['under','in','behind']],
+  ['p_underchair','positions','It is under the chair.','Es ist unter dem Stuhl.',['It is ','under',' the chair.'],['on','in','next to']],
+  ['p_inbag','positions','It is in the bag.','Es ist in der Tasche.',['It is ','in',' the bag.'],['on','under','behind']],
+  ['p_infrontbox','positions','It is in front of the box.','Es ist vor der Kiste.',['It is ','in front of',' the box.'],['behind','under','in']],
+  ['p_behinddoor','positions','It is behind the door.','Es ist hinter der Tür.',['It is ','behind',' the door.'],['in front of','on','in']],
+  ['p_nextbook','positions','It is next to the book.','Es ist neben dem Buch.',['It is ','next to',' the book.'],['in','under','between']],
+  ['p_betweenbooks','positions','It is between the books.','Es ist zwischen den Büchern.',['It is ','between',' the books.'],['on','in','behind']]
+].map(([id, world, en, de, gap, opts]) => ({ id, world, en, de, gap, opts, key:'ph_' + id, isPhrase:true }));
 const PHRASES_BY_W = WORLD_KEYS.reduce((m, k) => (m[k] = PHRASES.filter(p => p.world === k), m), {});
 const GOAL = 20;
 
@@ -729,10 +726,9 @@ function buildRound(world, mode) {
 }
 
 /* ----- play ----- */
-function startRound(world, mode) {
-  const qs = buildRound(world, mode);
-  R = { world, mode, queue:qs.slice(), total:qs.length, done:0, first:0, combo:0, xp:0, newW:[], startXp:S.xp };
-  mode = 'play';
+function startRound(world, playMode) {
+  const qs = buildRound(world, playMode);
+  R = { world, mode:playMode, queue:qs.slice(), total:qs.length, done:0, first:0, combo:0, xp:0, newW:[], startXp:S.xp };
   view.innerHTML = `
   <div class="phead">
     <button class="btn small" data-act="quit" aria-label="Beenden">✕</button>
@@ -760,31 +756,33 @@ function nextQ() {
 function optsHtml(list, sent = false) {
   return `<div class="answers">${shuffle(list).map(t => `<button class="btn ans${sent ? ' sent' : ''}" data-act="ans" data-val="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
 }
+function setupPuzzle(o) {
+  let tiles = shuffle([...o.tokens, ...(o.extra || [])]);
+  if (o.tokens.length > 1) { let g = 0; while (tiles.slice(0, o.tokens.length).join(o.sep) === o.target && g++ < 20) tiles = shuffle([...o.tokens, ...(o.extra || [])]); }
+  cur.puzzle = {
+    target:o.target, tokens:o.tokens, tiles:tiles.map(v => ({ v, used:false })), slots:[],
+    sep:o.sep, slotSel:o.slotSel, slotPrefix:o.slotPrefix, tileCls:o.tileCls
+  };
+  cur.kind = o.kind;
+}
 function writePhraseParts(p) {
   const words = p.en.split(' ');
   const extra = shuffle((p.opts || []).filter(o => !words.includes(o))).slice(0, 2);
-  let tiles = shuffle([...words, ...extra]);
-  if (words.length > 1) { let g = 0; while (tiles.slice(0, words.length).join(' ') === p.en && g++ < 20) tiles = shuffle([...words, ...extra]); }
-  cur.wtokens = words;
-  cur.wtiles = tiles.map(wd => ({ wd, used:false }));
-  cur.wslots = [];
-  cur.kind = 'phrasewrite';
+  setupPuzzle({ target:p.en, tokens:words, extra, sep:' ', slotSel:'#wslots', slotPrefix:'#wsl', tileCls:'.wtile', kind:'phrasewrite' });
   return {
     slots:`<div class="wslots" id="wslots">${words.map((_, i) => `<div class="wslot" id="wsl${i}"></div>`).join('')}</div>`,
-    below:`<div class="wtiles" id="wtiles">${cur.wtiles.map((t, i) => `<button class="wtile" data-act="wtile" data-i="${i}">${esc(t.wd)}</button>`).join('')}</div>
+    below:`<div class="wtiles" id="wtiles">${cur.puzzle.tiles.map((t, i) => `<button class="wtile" data-act="wtile" data-i="${i}">${esc(t.v)}</button>`).join('')}</div>
       <div class="tools"><button class="btn small" data-act="wback">Zurück</button><button class="btn small" data-act="whint">Tipp</button></div>`
   };
 }
 function writeParts(target) {
   const flat = target.replace(/ /g, ''), letters = [...flat];
-  let tiles = shuffle(letters);
-  if (letters.length > 1) { let g = 0; while (tiles.join('') === flat && g++ < 20) tiles = shuffle(letters); }
-  cur.target = flat; cur.tiles = tiles.map(ch => ({ ch, used:false })); cur.slots = []; cur.kind = 'write';
+  setupPuzzle({ target:flat, tokens:letters, sep:'', slotSel:'#slots', slotPrefix:'#sl', tileCls:'.tile', kind:'write' });
   let idx = 0;
   const words = target.split(' ').map(wd => `<div class="sword">${[...wd].map(() => `<div class="slot" id="sl${idx++}"></div>`).join('')}</div>`).join('');
   return {
     slots:`<div class="slots" id="slots">${words}</div>`,
-    below:`<div class="tiles" id="tiles">${cur.tiles.map((t, i) => `<button class="tile" data-act="tile" data-i="${i}">${t.ch}</button>`).join('')}</div>
+    below:`<div class="tiles" id="tiles">${cur.puzzle.tiles.map((t, i) => `<button class="tile" data-act="tile" data-i="${i}">${t.v}</button>`).join('')}</div>
       <div class="tools"><button class="btn small" data-act="back">Zurück</button><button class="btn small" data-act="hint">Tipp</button></div>`
   };
 }
@@ -829,6 +827,12 @@ function addArrow(id) {
   svg.style.overflow = 'visible';
   svg.appendChild(g);
 }
+const PICK_CFG = {
+  f:{ list:FEEL,      icon:w => zippo(w.id),      see:'Wie fühlt sich Zippo? Wähle das englische Wort.', de:'Wie heißt das auf Englisch?',        sm:false },
+  s:{ list:SCHOOL,    icon:w => schoolIcon(w.id), see:'Was ist das? Wähle das englische Wort.',          de:'Wie heißt das auf Englisch?',        sm:true  },
+  c:{ list:COLORS,    icon:w => swatch(w.hex),    see:'Welche Farbe ist das? Wähle das englische Wort.', de:'Wie heißt die Farbe auf Englisch?',  sm:false },
+  p:{ list:POSITIONS, icon:w => posIcon(w.id),    see:'Wo ist der rote Ball? Wähle das englische Wort.', de:'Wie heißt das auf Englisch?',        sm:true  }
+};
 function renderQ() {
   const q = cur.q, w = q.word;
   let prompt = '', below = '';
@@ -849,42 +853,6 @@ function renderQ() {
         <div class="tools"><button class="btn small" type="button" data-act="thint">Tipp</button></div>`;
       break;
     }
-    case 'f_see':
-      cur.answer = w.en;
-      prompt = `<div class="qface">${zippo(w.id)}</div><div class="qhint">Wie fühlt sich Zippo? Wähle das englische Wort.</div>`;
-      below = opt4(FEEL, 'en'); break;
-    case 'f_de2en':
-      cur.answer = w.en;
-      prompt = `<div class="qhint">Wie heißt das auf Englisch?</div><div class="qbig">${esc(w.de)}</div>`;
-      below = opt4(FEEL, 'en'); break;
-    case 'f_en2de':
-      cur.answer = w.de;
-      prompt = `<div class="qhint">Was heißt das auf Deutsch?</div><div class="qbig">${esc(w.en)}</div>${speakBtn(w.en)}`;
-      below = opt4(FEEL, 'de'); break;
-    case 's_see':
-      cur.answer = w.en;
-      prompt = `<div class="qface">${schoolIcon(w.id)}</div><div class="qhint">Was ist das? Wähle das englische Wort.</div>`;
-      below = opt4(SCHOOL, 'en'); break;
-    case 's_de2en':
-      cur.answer = w.en;
-      prompt = `<div class="qhint">Wie heißt das auf Englisch?</div><div class="qbig sm">${esc(w.de)}</div>`;
-      below = opt4(SCHOOL, 'en'); break;
-    case 's_en2de':
-      cur.answer = w.de;
-      prompt = `<div class="qhint">Was heißt das auf Deutsch?</div><div class="qbig sm">${esc(w.en)}</div>${speakBtn(w.en)}`;
-      below = opt4(SCHOOL, 'de'); break;
-    case 'c_see':
-      cur.answer = w.en;
-      prompt = `<div class="qface">${swatch(w.hex)}</div><div class="qhint">Welche Farbe ist das? Wähle das englische Wort.</div>`;
-      below = opt4(COLORS, 'en'); break;
-    case 'c_de2en':
-      cur.answer = w.en;
-      prompt = `<div class="qhint">Wie heißt die Farbe auf Englisch?</div><div class="qbig">${esc(w.de)}</div>`;
-      below = opt4(COLORS, 'en'); break;
-    case 'c_en2de':
-      cur.answer = w.de;
-      prompt = `<div class="qhint">Was heißt das auf Deutsch?</div><div class="qbig">${esc(w.en)}</div>${speakBtn(w.en)}`;
-      below = opt4(COLORS, 'de'); break;
     case 'n_read':
       cur.answer = w.de;
       prompt = `<div class="qhint">Welche Zahl ist das?</div><div class="qbig">${w.en}</div>${speakBtn(w.en)}`;
@@ -904,18 +872,6 @@ function renderQ() {
       cur.answer = w.en;
       prompt = `<div class="qhint">Wie heißt dieser Körperteil auf Englisch?</div>${figure('', { arrow:w.id })}`;
       below = opt4(BODY, 'en'); break;
-    case 'p_see':
-      cur.answer = w.en;
-      prompt = `<div class="qface">${posIcon(w.id)}</div><div class="qhint">Wo ist der rote Ball? Wähle das englische Wort.</div>`;
-      below = opt4(POSITIONS, 'en'); break;
-    case 'p_de2en':
-      cur.answer = w.en;
-      prompt = `<div class="qhint">Wie heißt das auf Englisch?</div><div class="qbig sm">${esc(w.de)}</div>`;
-      below = opt4(POSITIONS, 'en'); break;
-    case 'p_en2de':
-      cur.answer = w.de;
-      prompt = `<div class="qhint">Was heißt das auf Deutsch?</div><div class="qbig sm">${esc(w.en)}</div>${speakBtn(w.en)}`;
-      below = opt4(POSITIONS, 'de'); break;
     case 'ph_gap': {
       const [pre, ans, post] = w.gap;
       cur.answer = ans;
@@ -936,6 +892,24 @@ function renderQ() {
       cur.answer = w.de;
       prompt = `<div class="qhint">Was bedeutet dieser Satz?</div><div class="qbig sm">${esc(w.en)}</div>${speakBtn(w.en)}`;
       below = optsHtml([w.de, ...others(PHRASES_BY_W[w.world], w, 3).map(x => x.de)], true); break;
+    default: {
+      const m = q.type.match(/^([fscp])_(see|de2en|en2de)$/), cfg = m && PICK_CFG[m[1]];
+      if (!cfg) break;
+      const sm = cfg.sm ? ' sm' : '';
+      if (m[2] === 'see') {
+        cur.answer = w.en;
+        prompt = `<div class="qface">${cfg.icon(w)}</div><div class="qhint">${cfg.see}</div>`;
+        below = opt4(cfg.list, 'en');
+      } else if (m[2] === 'de2en') {
+        cur.answer = w.en;
+        prompt = `<div class="qhint">${cfg.de}</div><div class="qbig${sm}">${esc(w.de)}</div>`;
+        below = opt4(cfg.list, 'en');
+      } else {
+        cur.answer = w.de;
+        prompt = `<div class="qhint">Was heißt das auf Deutsch?</div><div class="qbig${sm}">${esc(w.en)}</div>${speakBtn(w.en)}`;
+        below = opt4(cfg.list, 'de');
+      }
+    }
   }
   $('#qwrap').innerHTML = `<div class="qcard">${prompt}</div>${below}<div class="fb idle" id="fb" aria-live="polite"></div>`;
   const af = $('#qwrap .fig[data-arrow]'); if (af) addArrow(af.dataset.arrow);
@@ -1032,47 +1006,49 @@ function onAns(btn) {
   else { btn.classList.add('no'); onWrongFinal(); }
 }
 
-/* write */
-function updateWrite() {
-  const t = cur.target;
-  [...t].forEach((_, i) => { const s = $('#sl' + i); if (s) s.textContent = cur.slots[i] !== undefined ? cur.tiles[cur.slots[i]].ch : ''; });
-  $$('.tile').forEach((b, i) => { b.disabled = cur.tiles[i].used || cur.done; });
+/* tile puzzle (letters & phrase words) */
+const isPuzzle = () => cur && (cur.kind === 'write' || cur.kind === 'phrasewrite') && cur.puzzle;
+function updatePuzzle() {
+  const pz = cur.puzzle;
+  pz.tokens.forEach((_, i) => { const s = $(pz.slotPrefix + i); if (s) s.textContent = pz.slots[i] !== undefined ? pz.tiles[pz.slots[i]].v : ''; });
+  $$(pz.tileCls).forEach((b, i) => { b.disabled = pz.tiles[i].used || cur.done; });
 }
-function pushTile(i) {
-  if (!cur || cur.kind !== 'write' || cur.done || cur.locked) return;
-  const t = cur.tiles[i];
-  if (!t || t.used || cur.slots.length >= cur.target.length) return;
-  t.used = true; cur.slots.push(i);
-  updateWrite();
-  if (cur.slots.length === cur.target.length) checkWrite();
+function pushPuzzleTile(i) {
+  if (!isPuzzle() || cur.done || cur.locked) return;
+  const pz = cur.puzzle, t = pz.tiles[i];
+  if (!t || t.used || pz.slots.length >= pz.tokens.length) return;
+  t.used = true; pz.slots.push(i);
+  updatePuzzle();
+  if (pz.slots.length === pz.tokens.length) checkPuzzle();
 }
 function typeLetter(ch) {
-  if (!cur || cur.kind !== 'write' || cur.done || cur.locked) return;
-  const i = cur.tiles.findIndex(t => !t.used && t.ch === ch);
-  if (i >= 0) pushTile(i);
+  if (!cur || cur.kind !== 'write' || !cur.puzzle || cur.done || cur.locked) return;
+  const i = cur.puzzle.tiles.findIndex(t => !t.used && t.v === ch);
+  if (i >= 0) pushPuzzleTile(i);
 }
-function backOne() {
-  if (!cur || cur.kind !== 'write' || cur.done || cur.locked || !cur.slots.length) return;
-  cur.tiles[cur.slots.pop()].used = false;
-  updateWrite();
+function backPuzzle() {
+  if (!isPuzzle() || cur.done || cur.locked || !cur.puzzle.slots.length) return;
+  cur.puzzle.tiles[cur.puzzle.slots.pop()].used = false;
+  updatePuzzle();
 }
-function doHint() {
-  if (!cur || cur.kind !== 'write' || cur.done || cur.locked) return;
+function hintPuzzle() {
+  if (!isPuzzle() || cur.done || cur.locked) return;
   cur.hint = true;
-  const t = cur.target;
+  const pz = cur.puzzle, t = pz.tokens;
   let k = 0;
-  while (k < cur.slots.length && cur.tiles[cur.slots[k]].ch === t[k]) k++;
-  cur.slots.slice(k).forEach(i => { cur.tiles[i].used = false; });
-  cur.slots = cur.slots.slice(0, k);
-  if (k < t.length) { const i = cur.tiles.findIndex(x => !x.used && x.ch === t[k]); if (i >= 0) { cur.tiles[i].used = true; cur.slots.push(i); } }
-  updateWrite();
-  if (cur.slots.length === t.length) checkWrite();
+  while (k < pz.slots.length && pz.tiles[pz.slots[k]].v === t[k]) k++;
+  pz.slots.slice(k).forEach(i => { pz.tiles[i].used = false; });
+  pz.slots = pz.slots.slice(0, k);
+  if (k < t.length) { const i = pz.tiles.findIndex(x => !x.used && x.v === t[k]); if (i >= 0) { pz.tiles[i].used = true; pz.slots.push(i); } }
+  updatePuzzle();
+  if (pz.slots.length === t.length) checkPuzzle();
 }
-function checkWrite() {
-  const s = cur.slots.map(i => cur.tiles[i].ch).join('');
-  if (s === cur.target) { updateWrite(); onCorrect($('#slots')); return; }
+function checkPuzzle() {
+  const pz = cur.puzzle;
+  const s = pz.slots.map(i => pz.tiles[i].v).join(pz.sep);
+  if (s === pz.target) { updatePuzzle(); onCorrect($(pz.slotSel)); return; }
   cur.tries++;
-  const sl = $('#slots');
+  const sl = $(pz.slotSel);
   if (cur.tries === 1) {
     cur.locked = true;
     softMiss();
@@ -1080,66 +1056,13 @@ function checkWrite() {
     setTimeout(() => {
       if (!cur || cur.done) return;
       sl.classList.remove('shake');
-      cur.tiles.forEach(t => { t.used = false; }); cur.slots = []; cur.locked = false;
-      updateWrite();
+      pz.tiles.forEach(t => { t.used = false; }); pz.slots = []; cur.locked = false;
+      updatePuzzle();
     }, 650);
   } else {
-    cur.tiles.forEach(t => { t.used = false; }); cur.slots = [];
-    [...cur.target].forEach(ch => { const i = cur.tiles.findIndex(t => !t.used && t.ch === ch); cur.tiles[i].used = true; cur.slots.push(i); });
-    updateWrite();
-    onWrongFinal();
-  }
-}
-
-/* phrase word-tiles */
-function updateWordWrite() {
-  cur.wtokens.forEach((_, i) => { const s = $('#wsl' + i); if (s) s.textContent = cur.wslots[i] !== undefined ? cur.wtiles[cur.wslots[i]].wd : ''; });
-  $$('.wtile').forEach((b, i) => { b.disabled = cur.wtiles[i].used || cur.done; });
-}
-function pushWordTile(i) {
-  if (!cur || cur.kind !== 'phrasewrite' || cur.done || cur.locked) return;
-  const t = cur.wtiles[i];
-  if (!t || t.used || cur.wslots.length >= cur.wtokens.length) return;
-  t.used = true; cur.wslots.push(i);
-  updateWordWrite();
-  if (cur.wslots.length === cur.wtokens.length) checkWordWrite();
-}
-function backWord() {
-  if (!cur || cur.kind !== 'phrasewrite' || cur.done || cur.locked || !cur.wslots.length) return;
-  cur.wtiles[cur.wslots.pop()].used = false;
-  updateWordWrite();
-}
-function doWordHint() {
-  if (!cur || cur.kind !== 'phrasewrite' || cur.done || cur.locked) return;
-  cur.hint = true;
-  const t = cur.wtokens;
-  let k = 0;
-  while (k < cur.wslots.length && cur.wtiles[cur.wslots[k]].wd === t[k]) k++;
-  cur.wslots.slice(k).forEach(i => { cur.wtiles[i].used = false; });
-  cur.wslots = cur.wslots.slice(0, k);
-  if (k < t.length) { const i = cur.wtiles.findIndex(x => !x.used && x.wd === t[k]); if (i >= 0) { cur.wtiles[i].used = true; cur.wslots.push(i); } }
-  updateWordWrite();
-  if (cur.wslots.length === t.length) checkWordWrite();
-}
-function checkWordWrite() {
-  const s = cur.wslots.map(i => cur.wtiles[i].wd).join(' ');
-  if (s === cur.q.word.en) { updateWordWrite(); onCorrect($('#wslots')); return; }
-  cur.tries++;
-  const sl = $('#wslots');
-  if (cur.tries === 1) {
-    cur.locked = true;
-    softMiss();
-    sl.classList.add('shake');
-    setTimeout(() => {
-      if (!cur || cur.done) return;
-      sl.classList.remove('shake');
-      cur.wtiles.forEach(t => { t.used = false; }); cur.wslots = []; cur.locked = false;
-      updateWordWrite();
-    }, 650);
-  } else {
-    cur.wtiles.forEach(t => { t.used = false; }); cur.wslots = [];
-    cur.wtokens.forEach(wd => { const i = cur.wtiles.findIndex(t => !t.used && t.wd === wd); if (i >= 0) { cur.wtiles[i].used = true; cur.wslots.push(i); } });
-    updateWordWrite();
+    pz.tiles.forEach(t => { t.used = false; }); pz.slots = [];
+    pz.tokens.forEach(tok => { const i = pz.tiles.findIndex(t => !t.used && t.v === tok); if (i >= 0) { pz.tiles[i].used = true; pz.slots.push(i); } });
+    updatePuzzle();
     onWrongFinal();
   }
 }
@@ -1187,8 +1110,8 @@ function endRound() {
 /* ---------- export / import ---------- */
 const CODE_PREFIX = 'ZIPPO1:';
 const payload = () => ({ app:'zippo-hunger', v:1, exported:new Date().toISOString(), data:S });
-const b64 = t => btoa(unescape(encodeURIComponent(t)));
-const unb64 = t => decodeURIComponent(escape(atob(t)));
+const b64 = t => btoa(Array.from(new TextEncoder().encode(t), b => String.fromCharCode(b)).join(''));
+const unb64 = t => new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)));
 const exportCode = () => CODE_PREFIX + b64(JSON.stringify(payload()));
 const int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v) || 0));
 const dayOk = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : '';
@@ -1307,12 +1230,9 @@ document.addEventListener('click', e => {
     case 'album': go('album'); break;
     case 'quit': go('home'); break;
     case 'ans': onAns(t); break;
-    case 'tile': pushTile(+t.dataset.i); break;
-    case 'back': backOne(); break;
-    case 'hint': doHint(); break;
-    case 'wtile': pushWordTile(+t.dataset.i); break;
-    case 'wback': backWord(); break;
-    case 'whint': doWordHint(); break;
+    case 'tile': case 'wtile': pushPuzzleTile(+t.dataset.i); break;
+    case 'back': case 'wback': backPuzzle(); break;
+    case 'hint': case 'whint': hintPuzzle(); break;
     case 'thint': typeHint(); break;
     case 'next': if (cur && cur.done) nextQ(); break;
     case 'say': say(t.dataset.say); break;
@@ -1363,7 +1283,7 @@ document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || mode !== 'play' || !cur) return;
   if (e.key === 'Enter') { if (cur.done && document.activeElement && document.activeElement.dataset.act !== 'next') nextQ(); return; }
   if (cur.kind !== 'write') return;
-  if (e.key === 'Backspace') { e.preventDefault(); backOne(); }
+  if (e.key === 'Backspace') { e.preventDefault(); backPuzzle(); }
   else if (/^[a-zA-Z]$/.test(e.key)) typeLetter(e.key.toLowerCase());
 });
 
