@@ -356,8 +356,20 @@ function backPuzzle() {
 }
 function hintPuzzle() {
   if (!isPuzzle() || cur.done || cur.locked) return;
-  cur.hint = true;
   const pz = cur.puzzle, t = pz.tokens;
+  if (cur.kind === 'write') {
+    if (cur.hint) return;
+    cur.hint = true;
+    const hb = $('[data-act="hint"]'); if (hb) hb.disabled = true;
+    pz.tiles.forEach(x => { x.used = false; });
+    pz.slots = [];
+    const i = pz.tiles.findIndex(x => x.v === t[0]);
+    if (i >= 0) { pz.tiles[i].used = true; pz.slots.push(i); }
+    updatePuzzle();
+    if (pz.slots.length === t.length) checkPuzzle();
+    return;
+  }
+  cur.hint = true;
   let k = 0;
   while (k < pz.slots.length && pz.tiles[pz.slots[k]].v === t[k]) k++;
   pz.slots.slice(k).forEach(i => { pz.tiles[i].used = false; });

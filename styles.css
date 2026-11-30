@@ -120,6 +120,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .wtile[disabled]{opacity:.25;box-shadow:none;transform:translateY(3px);cursor:default}
 .ans.sent{font-size:clamp(18px,4.8vw,24px);line-height:1.2;padding:10px}
 .tools{display:flex;gap:12px;justify-content:center;margin-top:18px}
+.tools .btn[disabled]{opacity:.35;box-shadow:none;transform:translateY(2px)}
 .typeform{display:flex;gap:10px;margin-top:20px}
 .tinput{flex:1;min-width:0;font-family:var(--display);font-size:clamp(28px,8vw,38px);text-align:center;padding:6px 12px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)}
 .tinput.ok{background:var(--good)}
