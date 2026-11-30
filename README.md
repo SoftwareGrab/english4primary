@@ -38,6 +38,15 @@ Kein Build-Schritt: `index.html` bindet `styles.css` und die Skripte in `src/` p
 - `src/game.js`: Rundenbau, Fragetypen, Kachel-Engine, Rundenende
 - `src/app.js`: Startseite, Modi, Wörter-Album, Export/Import, Modals und Events
 
+## Code-Style
+
+- Alle `if`-Anweisungen stehen immer mit geschweiften Klammern, auch bei nur einem Statement:
+  ```js
+  if (prüfung) {
+    ...
+  }
+  ```
+
 ## Tests
 
 Die Skripte in `tests/` nutzen Playwright und Chrome (Pfad in den Skripten: `/usr/bin/google-chrome`) und öffnen `index.html` lokal.

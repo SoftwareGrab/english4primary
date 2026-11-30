@@ -19,10 +19,18 @@ const FACES = {
   relaxed:{ tint:'#8fe3c0', svg:`<path d="M33 56 Q44 64 55 56M65 56 Q76 64 87 56" ${LN}/><path d="M44 80 Q60 94 76 80" ${LN}/><ellipse cx="30" cy="72" rx="6" ry="4" fill="#ff8aa0" opacity=".7"/><ellipse cx="90" cy="72" rx="6" ry="4" fill="#ff8aa0" opacity=".7"/>` }
 };
 function accFor(level) {
-  if (level >= 5) return ['crown', 'shades', 'bow'];
-  if (level === 4) return ['crown', 'shades'];
-  if (level === 3) return ['hat', 'shades'];
-  if (level === 2) return ['hat'];
+  if (level >= 5) {
+    return ['crown', 'shades', 'bow'];
+  }
+  if (level === 4) {
+    return ['crown', 'shades'];
+  }
+  if (level === 3) {
+    return ['hat', 'shades'];
+  }
+  if (level === 2) {
+    return ['hat'];
+  }
   return [];
 }
 const ACC = {

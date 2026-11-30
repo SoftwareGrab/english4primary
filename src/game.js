@@ -6,13 +6,23 @@ function weightedSample(words, count) {
   let pool = [];
   let guard = 0;
   while (out.length < count && guard++ < 500) {
-    if (!pool.length) pool = words.slice();
+    if (!pool.length) {
+      pool = words.slice();
+    }
     const ws = pool.map(w => 4 - Math.min(3, S.mastery[w.key] || 0));
     let r = Math.random() * ws.reduce((a, c) => a + c, 0), idx = 0;
-    for (; idx < pool.length; idx++) { r -= ws[idx]; if (r <= 0) break; }
+    for (; idx < pool.length; idx++) {
+      r -= ws[idx];
+      if (r <= 0) {
+        break;
+      }
+    }
     idx = Math.min(idx, pool.length - 1);
     const w = pool.splice(idx, 1)[0];
-    if (out.length && out[out.length - 1] === w && pool.length) { pool.push(w); continue; }
+    if (out.length && out[out.length - 1] === w && pool.length) {
+      pool.push(w);
+      continue;
+    }
     out.push(w);
   }
   return out;
@@ -27,13 +37,21 @@ const PICKS = {
 };
 const PHRASE_Q = ['ph_gap', 'ph_tiles', 'ph_de2en', 'ph_en2de'];
 function makeQ(word, kind) {
-  if (kind === 'tiles') return { type:'w_tiles', word };
-  if (kind === 'type') return { type:'w_type', word, face:Math.random() < .5 };
-  if (kind === 'phrases') return { type:pick(PHRASE_Q), word };
+  if (kind === 'tiles') {
+    return { type:'w_tiles', word };
+  }
+  if (kind === 'type') {
+    return { type:'w_type', word, face:Math.random() < .5 };
+  }
+  if (kind === 'phrases') {
+    return { type:pick(PHRASE_Q), word };
+  }
   return { type:pick(PICKS[word.world]), word };
 }
 function kindsFor(playMode, n) {
-  if (playMode !== 'mix') return Array(n).fill(playMode);
+  if (playMode !== 'mix') {
+    return Array(n).fill(playMode);
+  }
   return [...Array(n - 4).fill('pick'), 'tiles', 'tiles', 'type', 'type'];
 }
 function buildRound(world, playMode) {
@@ -61,16 +79,29 @@ function startRound(world, playMode) {
   <div id="qwrap"></div>`;
   nextQ();
 }
-const setZ = m => { const z = $('#zp'); if (z) { z.innerHTML = zippo(m, LV(S.xp)); if (m === 'happy') { const s = $('svg', z); s && s.classList.add('bounce'); } } };
+const setZ = m => {
+  const z = $('#zp');
+  if (z) {
+    z.innerHTML = zippo(m, LV(S.xp));
+    if (m === 'happy') {
+      const s = $('svg', z); s && s.classList.add('bounce');
+    }
+  }
+};
 function progress() {
-  const p = $('#pbar'); if (!p) return;
+  const p = $('#pbar');
+  if (!p) {
+    return;
+  }
   p.setAttribute('aria-valuenow', R.done);
   $('i', p).style.width = (R.done / R.total * 100) + '%';
   $('#combo').textContent = R.combo >= 2 ? 'Combo x' + R.combo : '';
 }
 function nextQ() {
   clearTimeout(timer);
-  if (!R.queue.length) return endRound();
+  if (!R.queue.length) {
+    return endRound();
+  }
   const q = R.queue.shift();
   cur = { q, done:false, failed:false, tries:0, hint:false, kind:'choice', locked:false };
   setZ('fine');
@@ -81,7 +112,12 @@ function optsHtml(list, sent = false) {
 }
 function setupPuzzle(o) {
   let tiles = shuffle([...o.tokens, ...(o.extra || [])]);
-  if (o.tokens.length > 1) { let g = 0; while (tiles.slice(0, o.tokens.length).join(o.sep) === o.target && g++ < 20) tiles = shuffle([...o.tokens, ...(o.extra || [])]); }
+  if (o.tokens.length > 1) {
+    let g = 0;
+    while (tiles.slice(0, o.tokens.length).join(o.sep) === o.target && g++ < 20) {
+      tiles = shuffle([...o.tokens, ...(o.extra || [])]);
+    }
+  }
   cur.puzzle = {
     target:o.target, tokens:o.tokens, tiles:tiles.map(v => ({ v, used:false })), slots:[],
     sep:o.sep, slotSel:o.slotSel, slotPrefix:o.slotPrefix, tileCls:o.tileCls
@@ -114,32 +150,47 @@ function writePrompt(q, w, isType) {
   const alt = isType && !q.face;
   const de = small => `<div class="qbig${small ? ' sm' : ''}">${esc(w.de)}</div>`;
   if (w.world === 'feelings') {
-    if (!isType) return `<div class="qface">${zippo(w.id)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    if (!isType) {
+      return `<div class="qface">${zippo(w.id)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    }
     return alt ? `<div class="qhint">Schreibe auf Englisch:</div>${de(false)}` : `<div class="qface">${zippo(w.id)}</div><div class="qhint">Wie fühlt sich Zippo? Schreibe das englische Wort:</div>`;
   }
   if (w.world === 'school') {
-    if (!isType) return `<div class="qface">${schoolIcon(w.id)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    if (!isType) {
+      return `<div class="qface">${schoolIcon(w.id)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    }
     return alt ? `<div class="qhint">Schreibe auf Englisch:</div>${de(false)}` : `<div class="qface">${schoolIcon(w.id)}</div><div class="qhint">Was ist das? Schreibe das englische Wort:</div>`;
   }
   if (w.world === 'colors') {
-    if (!isType) return `<div class="qface">${swatch(w.hex)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    if (!isType) {
+      return `<div class="qface">${swatch(w.hex)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    }
     return alt ? `<div class="qhint">Schreibe auf Englisch:</div>${de(false)}` : `<div class="qface">${swatch(w.hex)}</div><div class="qhint">Welche Farbe ist das? Schreibe das englische Wort:</div>`;
   }
   if (w.world === 'positions') {
-    if (!isType) return `<div class="qface">${posIcon(w.id)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    if (!isType) {
+      return `<div class="qface">${posIcon(w.id)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    }
     return alt ? `<div class="qhint">Schreibe auf Englisch:</div>${de(false)}` : `<div class="qface">${posIcon(w.id)}</div><div class="qhint">Wo ist der Ball? Schreibe auf Englisch:</div>`;
   }
   if (w.world === 'numbers') {
-    if (alt) return `<div class="qhint">Schreibe die Zahl auf Englisch:</div><div class="qbig">${w.n}</div>`;
+    if (alt) {
+      return `<div class="qhint">Schreibe die Zahl auf Englisch:</div><div class="qbig">${w.n}</div>`;
+    }
     return `<div class="qhint">Zähle die Sterne. Schreibe die Zahl auf Englisch:</div><div class="starrow">${Array.from({ length:w.n }, () => starSvg(true)).join('')}</div>`;
   }
   return `${figure('', { arrow:w.id })}<div class="qhint">Schreibe das Wort auf Englisch:</div>`;
 }
 function addArrow(id) {
-  const svg = $('#qwrap .fig'); if (!svg) return;
+  const svg = $('#qwrap .fig');
+  if (!svg) {
+    return;
+  }
   $$('.pointer', svg).forEach(n => n.remove());
   const els = $$('.part', svg).filter(el => (el.dataset.parts || '').split(',').includes(id));
-  if (!els.length) return;
+  if (!els.length) {
+    return;
+  }
   const sr = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = vb.width / sr.width;
   const rects = els.map(el => el.getBoundingClientRect()).sort((a, b) => a.left - b.left);
   const r = rects[0];
@@ -217,7 +268,9 @@ function renderQ() {
       below = optsHtml([w.de, ...others(PHRASES_BY_W[w.world], w, 3).map(x => x.de)], true); break;
     default: {
       const m = q.type.match(/^([fscp])_(see|de2en|en2de)$/), cfg = m && PICK_CFG[m[1]];
-      if (!cfg) break;
+      if (!cfg) {
+        break;
+      }
       const sm = cfg.sm ? ' sm' : '';
       if (m[2] === 'see') {
         cur.answer = w.en;
@@ -235,21 +288,38 @@ function renderQ() {
     }
   }
   $('#qwrap').innerHTML = `<div class="qcard">${prompt}</div>${below}<div class="fb idle" id="fb" aria-live="polite"></div>`;
-  const af = $('#qwrap .fig[data-arrow]'); if (af) addArrow(af.dataset.arrow);
+  const af = $('#qwrap .fig[data-arrow]');
+  if (af) {
+    addArrow(af.dataset.arrow);
+  }
   progress();
-  const ti = $('#ti'); if (ti) ti.focus({ preventScroll:true });
+  const ti = $('#ti');
+  if (ti) {
+    ti.focus({ preventScroll:true });
+  }
 }
 function showFb(kind, html, withBtn) {
-  const fb = $('#fb'); if (!fb) return;
+  const fb = $('#fb');
+  if (!fb) {
+    return;
+  }
   fb.className = 'fb ' + kind;
   fb.innerHTML = `<div class="fbt">${html}</div>${withBtn ? '<button class="btn primary small" data-act="next">Weiter</button>' : ''}`;
-  if (withBtn) { const b = $('[data-act=next]', fb); b && b.focus({ preventScroll:true }); }
+  if (withBtn) {
+    const b = $('[data-act=next]', fb); b && b.focus({ preventScroll:true });
+  }
 }
 const pair = w => `<b>${esc(w.en)}</b> = ${esc(w.de)}`;
-function requeue() { if (!cur.q.retry) R.queue.push({ ...cur.q, retry:true }); }
+function requeue() {
+  if (!cur.q.retry) {
+    R.queue.push({ ...cur.q, retry:true });
+  }
+}
 
 function onCorrect(anchor) {
-  if (cur.done) return;
+  if (cur.done) {
+    return;
+  }
   cur.done = true;
   const q = cur.q, w = q.word;
   const first = !cur.failed && !cur.hint && !q.retry;
@@ -258,37 +328,65 @@ function onCorrect(anchor) {
     gain = 10 + Math.min(R.combo, 5) * 2;
     R.combo++; R.first++;
     const m = S.mastery[w.key] || 0;
-    if (m < 3) { S.mastery[w.key] = m + 1; if (m + 1 === 3 && !w.isPhrase) R.newW.push(w); }
+    if (m < 3) {
+      S.mastery[w.key] = m + 1;
+      if (m + 1 === 3 && !w.isPhrase) {
+        R.newW.push(w);
+      }
+    }
   } else {
     gain = (cur.hint && !cur.failed && !q.retry) ? 5 : 3;
     R.combo = 0;
   }
-  if (!q.retry) R.done++;
-  if (cur.failed) requeue();
+  if (!q.retry) {
+    R.done++;
+  }
+  if (cur.failed) {
+    requeue();
+  }
   S.xp += gain; R.xp += gain; S.today++;
   save();
   sfx.ok(); setZ('happy'); say(w.en);
   floatText('+' + gain + ' XP', anchor || $('.qcard'));
   progress();
-  if (cur.kind === 'write') $('#slots') && $('#slots').classList.add('done');
-  if (cur.kind === 'phrasewrite') $('#wslots') && $('#wslots').classList.add('done');
-  if (cur.kind === 'type') { const ti = $('#ti'); if (ti) { ti.disabled = true; ti.classList.add('ok'); } }
+  if (cur.kind === 'write') {
+    $('#slots') && $('#slots').classList.add('done');
+  }
+  if (cur.kind === 'phrasewrite') {
+    $('#wslots') && $('#wslots').classList.add('done');
+  }
+  if (cur.kind === 'type') {
+    const ti = $('#ti');
+    if (ti) {
+      ti.disabled = true; ti.classList.add('ok');
+    }
+  }
   showFb('good', `Richtig! ${pair(w)}`, true);
-  timer = setTimeout(() => { if (mode === 'play' && cur && cur.done) nextQ(); }, 1700);
+  timer = setTimeout(() => {
+    if (mode === 'play' && cur && cur.done) {
+      nextQ();
+    }
+  }, 1700);
 }
 function onWrongFinal() {
-  if (cur.done) return;
+  if (cur.done) {
+    return;
+  }
   cur.done = true; cur.failed = true;
   const w = cur.q.word;
   R.combo = 0;
-  if (!cur.q.retry) R.done++;
+  if (!cur.q.retry) {
+    R.done++;
+  }
   requeue();
   sfx.no(); setZ('sad'); say(w.en);
   progress();
   showFb('bad', `Fast! Richtig ist ${pair(w)}`, true);
 }
 function softMiss(msg) {
-  if (!cur.failed) { cur.failed = true; R.combo = 0; progress(); }
+  if (!cur.failed) {
+    cur.failed = true; R.combo = 0; progress();
+  }
   sfx.no(); setZ('sad');
   showFb('bad', msg || 'Fast! Probier es nochmal.', false);
 }
@@ -296,12 +394,23 @@ function softMiss(msg) {
 /* free typing (keyboard) */
 const ALT = { okay:['ok'], gray:['grey'] };
 function checkType() {
-  if (!cur || cur.done || cur.kind !== 'type') return;
-  const ti = $('#ti'); if (!ti) return;
+  if (!cur || cur.done || cur.kind !== 'type') {
+    return;
+  }
+  const ti = $('#ti');
+  if (!ti) {
+    return;
+  }
   const val = ti.value.toLowerCase().replace(/[^a-z]/g, '');
-  if (!val) { ti.focus(); return; }
+  if (!val) {
+    ti.focus();
+    return;
+  }
   const w = cur.q.word;
-  if (val === w.en.replace(/ /g, '') || (ALT[w.en] || []).includes(val)) { ti.value = w.en; onCorrect(ti); return; }
+  if (val === w.en.replace(/ /g, '') || (ALT[w.en] || []).includes(val)) {
+    ti.value = w.en; onCorrect(ti);
+    return;
+  }
   cur.tries++;
   if (cur.tries === 1) {
     softMiss(`Fast! Das Wort hat ${lenText(w)}. Probier es nochmal.`);
@@ -313,7 +422,9 @@ function checkType() {
   }
 }
 function typeHint() {
-  if (!cur || cur.done || cur.kind !== 'type') return;
+  if (!cur || cur.done || cur.kind !== 'type') {
+    return;
+  }
   cur.hint = true;
   const w = cur.q.word;
   showFb('', `Es beginnt mit <b>${esc(w.en[0])}</b>. Das Wort hat ${lenText(w)}.`, false);
@@ -322,51 +433,89 @@ function typeHint() {
 
 /* choice */
 function onAns(btn) {
-  if (!cur || cur.done || cur.kind !== 'choice') return;
+  if (!cur || cur.done || cur.kind !== 'choice') {
+    return;
+  }
   const ok = btn.dataset.val === cur.answer;
-  $$('.ans').forEach(b => { b.disabled = true; if (b.dataset.val === cur.answer) b.classList.add('ok'); });
-  if (ok) onCorrect(btn);
-  else { btn.classList.add('no'); onWrongFinal(); }
+  $$('.ans').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.val === cur.answer) {
+      b.classList.add('ok');
+    }
+  });
+  if (ok) {
+    onCorrect(btn);
+  } else {
+    btn.classList.add('no'); onWrongFinal();
+  }
 }
 
 /* tile puzzle (letters & phrase words) */
 const isPuzzle = () => cur && (cur.kind === 'write' || cur.kind === 'phrasewrite') && cur.puzzle;
 function updatePuzzle() {
   const pz = cur.puzzle;
-  pz.tokens.forEach((_, i) => { const s = $(pz.slotPrefix + i); if (s) s.textContent = pz.slots[i] !== undefined ? pz.tiles[pz.slots[i]].v : ''; });
+  pz.tokens.forEach((_, i) => {
+    const s = $(pz.slotPrefix + i);
+    if (s) {
+      s.textContent = pz.slots[i] !== undefined ? pz.tiles[pz.slots[i]].v : '';
+    }
+  });
   $$(pz.tileCls).forEach((b, i) => { b.disabled = pz.tiles[i].used || cur.done; });
 }
 function pushPuzzleTile(i) {
-  if (!isPuzzle() || cur.done || cur.locked) return;
+  if (!isPuzzle() || cur.done || cur.locked) {
+    return;
+  }
   const pz = cur.puzzle, t = pz.tiles[i];
-  if (!t || t.used || pz.slots.length >= pz.tokens.length) return;
+  if (!t || t.used || pz.slots.length >= pz.tokens.length) {
+    return;
+  }
   t.used = true; pz.slots.push(i);
   updatePuzzle();
-  if (pz.slots.length === pz.tokens.length) checkPuzzle();
+  if (pz.slots.length === pz.tokens.length) {
+    checkPuzzle();
+  }
 }
 function typeLetter(ch) {
-  if (!cur || cur.kind !== 'write' || !cur.puzzle || cur.done || cur.locked) return;
+  if (!cur || cur.kind !== 'write' || !cur.puzzle || cur.done || cur.locked) {
+    return;
+  }
   const i = cur.puzzle.tiles.findIndex(t => !t.used && t.v === ch);
-  if (i >= 0) pushPuzzleTile(i);
+  if (i >= 0) {
+    pushPuzzleTile(i);
+  }
 }
 function backPuzzle() {
-  if (!isPuzzle() || cur.done || cur.locked || !cur.puzzle.slots.length) return;
+  if (!isPuzzle() || cur.done || cur.locked || !cur.puzzle.slots.length) {
+    return;
+  }
   cur.puzzle.tiles[cur.puzzle.slots.pop()].used = false;
   updatePuzzle();
 }
 function hintPuzzle() {
-  if (!isPuzzle() || cur.done || cur.locked) return;
+  if (!isPuzzle() || cur.done || cur.locked) {
+    return;
+  }
   const pz = cur.puzzle, t = pz.tokens;
   if (cur.kind === 'write') {
-    if (cur.hint) return;
+    if (cur.hint) {
+      return;
+    }
     cur.hint = true;
-    const hb = $('[data-act="hint"]'); if (hb) hb.disabled = true;
+    const hb = $('[data-act="hint"]');
+    if (hb) {
+      hb.disabled = true;
+    }
     pz.tiles.forEach(x => { x.used = false; });
     pz.slots = [];
     const i = pz.tiles.findIndex(x => x.v === t[0]);
-    if (i >= 0) { pz.tiles[i].used = true; pz.slots.push(i); }
+    if (i >= 0) {
+      pz.tiles[i].used = true; pz.slots.push(i);
+    }
     updatePuzzle();
-    if (pz.slots.length === t.length) checkPuzzle();
+    if (pz.slots.length === t.length) {
+      checkPuzzle();
+    }
     return;
   }
   cur.hint = true;
@@ -374,14 +523,24 @@ function hintPuzzle() {
   while (k < pz.slots.length && pz.tiles[pz.slots[k]].v === t[k]) k++;
   pz.slots.slice(k).forEach(i => { pz.tiles[i].used = false; });
   pz.slots = pz.slots.slice(0, k);
-  if (k < t.length) { const i = pz.tiles.findIndex(x => !x.used && x.v === t[k]); if (i >= 0) { pz.tiles[i].used = true; pz.slots.push(i); } }
+  if (k < t.length) {
+    const i = pz.tiles.findIndex(x => !x.used && x.v === t[k]);
+    if (i >= 0) {
+      pz.tiles[i].used = true; pz.slots.push(i);
+    }
+  }
   updatePuzzle();
-  if (pz.slots.length === t.length) checkPuzzle();
+  if (pz.slots.length === t.length) {
+    checkPuzzle();
+  }
 }
 function checkPuzzle() {
   const pz = cur.puzzle;
   const s = pz.slots.map(i => pz.tiles[i].v).join(pz.sep);
-  if (s === pz.target) { updatePuzzle(); onCorrect($(pz.slotSel)); return; }
+  if (s === pz.target) {
+    updatePuzzle(); onCorrect($(pz.slotSel));
+    return;
+  }
   cur.tries++;
   const sl = $(pz.slotSel);
   if (cur.tries === 1) {
@@ -389,14 +548,21 @@ function checkPuzzle() {
     softMiss();
     sl.classList.add('shake');
     setTimeout(() => {
-      if (!cur || cur.done) return;
+      if (!cur || cur.done) {
+        return;
+      }
       sl.classList.remove('shake');
       pz.tiles.forEach(t => { t.used = false; }); pz.slots = []; cur.locked = false;
       updatePuzzle();
     }, 650);
   } else {
     pz.tiles.forEach(t => { t.used = false; }); pz.slots = [];
-    pz.tokens.forEach(tok => { const i = pz.tiles.findIndex(t => !t.used && t.v === tok); if (i >= 0) { pz.tiles[i].used = true; pz.slots.push(i); } });
+    pz.tokens.forEach(tok => {
+      const i = pz.tiles.findIndex(t => !t.used && t.v === tok);
+      if (i >= 0) {
+        pz.tiles[i].used = true; pz.slots.push(i);
+      }
+    });
     updatePuzzle();
     onWrongFinal();
   }
@@ -408,11 +574,15 @@ function endRound() {
   const errors = R.total - R.first;
   const stars = errors <= 1 ? 3 : errors <= 3 ? 2 : 1;
   let bonus = 0;
-  if (stars === 3) { bonus = 20; S.xp += bonus; R.xp += bonus; }
+  if (stars === 3) {
+    bonus = 20; S.xp += bonus; R.xp += bonus;
+  }
   const sk = R.world + '.' + R.mode;
   S.stars[sk] = Math.max(S.stars[sk] || 0, stars);
   const t = todayKey();
-  if (S.last !== t) { S.streak = (S.last === yKey()) ? S.streak + 1 : 1; S.last = t; }
+  if (S.last !== t) {
+    S.streak = (S.last === yKey()) ? S.streak + 1 : 1; S.last = t;
+  }
   save();
   const before = LV(R.startXp), after = LV(S.xp);
   const titles = { 3:'Perfekt! Zippo ist pappsatt.', 2:'Super! Zippo ist satt.', 1:'Gut gemacht! Zippo hat noch etwas Hunger.' };
@@ -420,9 +590,17 @@ function endRound() {
   const lvExtras = [];
   if (after > before) {
     for (let l = before + 1; l <= after; l++) {
-      if (ACCNAME[l]) lvExtras.push('Zippo bekommt ' + ACCNAME[l] + '.');
-      const nb = BGS.find(b => b.lv === l); if (nb) lvExtras.push('Neuer Hintergrund: ' + nb.name + '!');
-      const np = PETS.find(p => p.lv === l); if (np) lvExtras.push('Neues Haustier: ' + np.name + '!');
+      if (ACCNAME[l]) {
+        lvExtras.push('Zippo bekommt ' + ACCNAME[l] + '.');
+      }
+      const nb = BGS.find(b => b.lv === l);
+      if (nb) {
+        lvExtras.push('Neuer Hintergrund: ' + nb.name + '!');
+      }
+      const np = PETS.find(p => p.lv === l);
+      if (np) {
+        lvExtras.push('Neues Haustier: ' + np.name + '!');
+      }
     }
   }
   const lvMsg = after > before ? `<div class="newbox"><b>Level ${after}!</b> ${lvExtras.length ? lvExtras.join(' ') : 'Zippo wird immer stärker.'}</div>` : '';
@@ -439,5 +617,7 @@ function endRound() {
   </section>`;
   $$('.bigstars svg.on').forEach((s, i) => { s.style.animationDelay = (i * .25) + 's'; });
   sfx.win();
-  if (stars >= 2 || after > before) confetti();
+  if (stars >= 2 || after > before) {
+    confetti();
+  }
 }

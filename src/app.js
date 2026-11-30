@@ -8,10 +8,15 @@ function go(v, arg) {
   clearTimeout(timer);
   mode = v;
   window.scrollTo(0, 0);
-  if (v === 'home') renderHome();
-  else if (v === 'album') renderAlbum();
-  else if (v === 'modes') renderModes(arg);
-  else if (v === 'play') startRound(arg.world, arg.mode);
+  if (v === 'home') {
+    renderHome();
+  } else if (v === 'album') {
+    renderAlbum();
+  } else if (v === 'modes') {
+    renderModes(arg);
+  } else if (v === 'play') {
+    startRound(arg.world, arg.mode);
+  }
 }
 
 function homeBubble() {
@@ -111,22 +116,41 @@ const int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v) || 0));
 const dayOk = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : '';
 function parseProgress(txt) {
   txt = String(txt || '').trim();
-  if (!txt) throw new Error('Füge zuerst einen Code ein oder wähle eine Datei.');
+  if (!txt) {
+    throw new Error('Füge zuerst einen Code ein oder wähle eine Datei.');
+  }
   let json = txt;
-  if (txt.startsWith(CODE_PREFIX)) json = unb64(txt.slice(CODE_PREFIX.length).replace(/\s+/g, ''));
+  if (txt.startsWith(CODE_PREFIX)) {
+    json = unb64(txt.slice(CODE_PREFIX.length).replace(/\s+/g, ''));
+  }
   const o = JSON.parse(json);
   const d = o && o.data ? o.data : o;
-  if (!d || typeof d !== 'object' || typeof d.xp !== 'number') throw new Error('Das ist kein Zippo-Fortschritt.');
+  if (!d || typeof d !== 'object' || typeof d.xp !== 'number') {
+    throw new Error('Das ist kein Zippo-Fortschritt.');
+  }
   const keys = new Set([...ALLW, ...PHRASES].map(w => w.key)), mastery = {}, stars = {};
-  Object.entries(d.mastery || {}).forEach(([k, v]) => { if (keys.has(k)) mastery[k] = int(v, 0, 3); });
-  Object.entries(d.stars || {}).forEach(([k, v]) => { if (/^[a-z]+(\.[a-z]+)?$/.test(k)) stars[k] = int(v, 0, 3); });
+  Object.entries(d.mastery || {}).forEach(([k, v]) => {
+    if (keys.has(k)) {
+      mastery[k] = int(v, 0, 3);
+    }
+  });
+  Object.entries(d.stars || {}).forEach(([k, v]) => {
+    if (/^[a-z]+(\.[a-z]+)?$/.test(k)) {
+      stars[k] = int(v, 0, 3);
+    }
+  });
   return Object.assign(defState(), {
     xp:int(d.xp, 0, 1e7), mastery, stars, day:dayOk(d.day), today:int(d.today, 0, 1e5), claimed:!!d.claimed,
     mood:FEEL.some(f => f.id === d.mood) ? d.mood : '', streak:int(d.streak, 0, 1e5), last:dayOk(d.last), sound:d.sound !== false,
     bg:BGS.some(b => b.id === d.bg) ? d.bg : 'paper', pet:PETS.some(p => p.id === d.pet) ? d.pet : ''
   });
 }
-const setMsg = (t, err) => { const m = $('#xmsg'); if (m) { m.textContent = t; m.className = 'xmsg' + (err ? ' err' : ''); } };
+const setMsg = (t, err) => {
+  const m = $('#xmsg');
+  if (m) {
+    m.textContent = t; m.className = 'xmsg' + (err ? ' err' : '');
+  }
+};
 async function saveFile() {
   const text = JSON.stringify(payload(), null, 1), name = 'zippo-fortschritt-' + todayKey() + '.json';
   let dl = null;
@@ -144,11 +168,16 @@ async function saveFile() {
   } catch (e) { setMsg('Speichern hat nicht geklappt. Kopiere stattdessen den Code.', true); }
 }
 async function copyCode() {
-  const ta = $('#codebox'); if (!ta) return;
+  const ta = $('#codebox');
+  if (!ta) {
+    return;
+  }
   ta.focus(); ta.select();
   let ok = false;
   try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (e) {}
-  if (!ok) { try { ok = document.execCommand('copy'); } catch (e) {} }
+  if (!ok) {
+    try { ok = document.execCommand('copy'); } catch (e) {}
+  }
   setMsg(ok ? 'Code kopiert.' : 'Der Code ist markiert. Kopiere ihn mit Strg+C oder halte ihn gedrückt.', !ok);
 }
 let pendingImport = null;
@@ -186,7 +215,13 @@ function checkImport() {
 document.addEventListener('change', e => {
   if (e.target && e.target.id === 'fileIn' && e.target.files && e.target.files[0]) {
     const r = new FileReader();
-    r.onload = () => { const ta = $('#codebox'); if (ta) ta.value = String(r.result || ''); setMsg('Datei geladen. Tippe auf Weiter.'); };
+    r.onload = () => {
+      const ta = $('#codebox');
+      if (ta) {
+        ta.value = String(r.result || '');
+      }
+      setMsg('Datei geladen. Tippe auf Weiter.');
+    };
     r.onerror = () => setMsg('Die Datei konnte nicht gelesen werden.', true);
     r.readAsText(e.target.files[0]);
   }
@@ -216,7 +251,9 @@ function openStyle() {
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
-  if (!t || t.disabled) return;
+  if (!t || t.disabled) {
+    return;
+  }
   switch (t.dataset.act) {
     case 'play': closeModal(); go('play', { world:t.dataset.world, mode:t.dataset.mode || 'mix' }); break;
     case 'topic': closeModal(); go('modes', t.dataset.world); break;
@@ -228,23 +265,42 @@ document.addEventListener('click', e => {
     case 'back': case 'wback': backPuzzle(); break;
     case 'hint': case 'whint': hintPuzzle(); break;
     case 'thint': typeHint(); break;
-    case 'next': if (cur && cur.done) nextQ(); break;
+    case 'next':
+      if (cur && cur.done) {
+        nextQ();
+      }
+      break;
     case 'say': say(t.dataset.say); break;
     case 'openStyle': openStyle(); break;
     case 'setBg': S.bg = t.dataset.id; save(); applyBg(); openStyle(); break;
-    case 'setPet': S.pet = t.dataset.id; save(); openStyle(); if (mode === 'home') renderHome(); break;
+    case 'setPet':
+      S.pet = t.dataset.id; save(); openStyle();
+      if (mode === 'home') {
+        renderHome();
+      }
+      break;
     case 'petSay': {
-      const p = activePet(); if (!p) break;
+      const p = activePet();
+      if (!p) {
+        break;
+      }
       const line = pick(p.lines);
       say(line); floatText(line, t);
-      const s = $('svg', t); if (s) { s.classList.remove('bounce'); void s.offsetWidth; s.classList.add('bounce'); }
+      const s = $('svg', t);
+      if (s) {
+        s.classList.remove('bounce'); void s.offsetWidth; s.classList.add('bounce');
+      }
       break;
     }
     case 'sound': S.sound = !S.sound; save(); renderHome(); break;
     case 'mood': {
       const w = FEEL.find(x => x.id === t.dataset.id);
-      if (!w) break;
-      if (!S.mood) S.xp += 5;
+      if (!w) {
+        break;
+      }
+      if (!S.mood) {
+        S.xp += 5;
+      }
       S.mood = w.id; save();
       say('I am ' + w.en);
       renderHome();
@@ -262,7 +318,9 @@ document.addEventListener('click', e => {
     case 'saveFile': saveFile(); break;
     case 'importCheck': checkImport(); break;
     case 'importApply':
-      if (pendingImport) { S = pendingImport; pendingImport = null; save(); }
+      if (pendingImport) {
+        S = pendingImport; pendingImport = null; save();
+      }
       closeModal(); go('home');
       break;
     case 'closeModal': closeModal(); break;
@@ -274,11 +332,23 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => { e.preventDefault(); checkType(); });
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || mode !== 'play' || !cur) return;
-  if (e.key === 'Enter') { if (cur.done && document.activeElement && document.activeElement.dataset.act !== 'next') nextQ(); return; }
-  if (cur.kind !== 'write') return;
-  if (e.key === 'Backspace') { e.preventDefault(); backPuzzle(); }
-  else if (/^[a-zA-Z]$/.test(e.key)) typeLetter(e.key.toLowerCase());
+  if (e.ctrlKey || e.metaKey || e.altKey || mode !== 'play' || !cur) {
+    return;
+  }
+  if (e.key === 'Enter') {
+    if (cur.done && document.activeElement && document.activeElement.dataset.act !== 'next') {
+      nextQ();
+    }
+    return;
+  }
+  if (cur.kind !== 'write') {
+    return;
+  }
+  if (e.key === 'Backspace') {
+    e.preventDefault(); backPuzzle();
+  } else if (/^[a-zA-Z]$/.test(e.key)) {
+    typeLetter(e.key.toLowerCase());
+  }
 });
 
 rollDay();
