@@ -145,9 +145,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 /* body figure */
 .fig{display:block;margin:0 auto;height:min(34vh,290px);width:auto;max-width:100%}
 .fig.mini{height:92px}
-.fig.zoom{height:min(42vh,330px)}
-.fig .part.near .s{fill:#ffe28a}
-.fig .part{cursor:pointer}
+
 .fig .part:hover .s{filter:brightness(1.08)}
 .fig .pointer{animation:nudge .6s ease-in-out infinite alternate}
 .fig .part.ok .s{animation:none;fill:#7be3a8}
@@ -233,7 +231,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const rnd = n => Math.floor(Math.random() * n);
 const pick = a => a[rnd(a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const others = (list, ex, k) => shuffle(list.filter(x => x !== ex)).slice(0, k);
+const CLASH_PAIRS = [['teeth','mouth'], ['legs','knee'], ['arms','hands'], ['arms','shoulders'], ['hands','shoulders'], ['hands','fingers'], ['face','eyes'], ['face','nose'], ['face','ears'], ['face','hair'], ['face','mouth']];
+const clashes = (a, b) => CLASH_PAIRS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+const others = (list, ex, k) => shuffle(list.filter(x => x !== ex && !(ex.world === 'body' && clashes(ex.id, x.id)))).slice(0, k);
 
 /* ---------- content ---------- */
 const FEEL = [
@@ -243,7 +243,11 @@ const FEEL = [
   { id:'tired',  en:'tired',  de:'müde',      sent:'Ich bin müde.' },
   { id:'scared', en:'scared', de:'ängstlich', sent:'Ich habe Angst.' },
   { id:'fine',   en:'fine',   de:'gut',       sent:'Mir geht es gut.' },
-  { id:'angry',  en:'angry',  de:'wütend',    sent:'Ich bin wütend.' }
+  { id:'angry',  en:'angry',  de:'wütend',    sent:'Ich bin wütend.' },
+  { id:'sick',   en:'sick',   de:'krank',     sent:'Ich bin krank.' },
+  { id:'bored',  en:'bored',  de:'gelangweilt', sent:'Mir ist langweilig.' },
+  { id:'excited', en:'excited', de:'aufgeregt', sent:'Ich bin aufgeregt.' },
+  { id:'relaxed', en:'relaxed', de:'entspannt', sent:'Ich bin entspannt.' }
 ].map(w => ({ ...w, key:'f_' + w.id, world:'feelings' }));
 
 const NUMW = ['one','two','three','four','five','six','seven','eight','nine','ten'];
@@ -290,6 +294,10 @@ const PHRASES = [
   ['feelings','I am sad.','Ich bin traurig.',['I am ','sad','.'],['happy','fine','scared']],
   ['feelings','I am tired.','Ich bin müde.',['I am ','tired','.'],['happy','angry','okay']],
   ['feelings','I am angry.','Ich bin wütend.',['I am ','angry','.'],['sad','fine','tired']],
+  ['feelings','I am sick.','Ich bin krank.',['I am ','sick','.'],['happy','fine','okay']],
+  ['feelings','I am bored.','Mir ist langweilig.',['I am ','bored','.'],['tired','happy','sad']],
+  ['feelings','I am excited.','Ich bin aufgeregt.',['I am ','excited','.'],['sad','tired','okay']],
+  ['feelings','I am relaxed.','Ich bin entspannt.',['I am ','relaxed','.'],['angry','scared','sick']],
   ['feelings','I am scared.','Ich habe Angst.',['I am ','scared','.'],['happy','okay','fine']],
   ['feelings','How are you?','Wie geht es dir?',['How ','are',' you?'],['is','am','do']],
   ['feelings','I am fine, thank you.','Mir geht es gut, danke.',['I am ','fine',', thank you.'],['sad','scared','angry']],
@@ -454,7 +462,11 @@ const FACES = {
   tired:{ tint:'#a98bff', svg:`<path d="M33 54 Q44 66 55 54M65 54 Q76 66 87 54" ${LN}/><ellipse cx="60" cy="88" rx="7" ry="6" fill="#7a1f3d" stroke="${INK}" stroke-width="3"/><text x="90" y="16" font-family="Lilita One,sans-serif" font-size="16" fill="#a98bff" stroke="${INK}" stroke-width=".8">z</text><text x="99" y="2" font-family="Lilita One,sans-serif" font-size="22" fill="#a98bff" stroke="${INK}" stroke-width=".8">Z</text>` },
   scared:{ tint:null, svg:`<circle cx="44" cy="52" r="13" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="76" cy="52" r="13" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="44" cy="52" r="3.5" fill="${INK}"/><circle cx="76" cy="52" r="3.5" fill="${INK}"/><path d="M30 33 Q44 25 57 33M63 33 Q76 25 90 33" ${LN}/><path d="M38 90 Q44 82 50 90 T62 90 T74 90 T86 90" ${LN}/><path d="M102 30 Q96 42 102 48 Q108 42 102 30Z" fill="#5cc8ff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>` },
   fine:{ tint:null, svg:`${eye(44, 54, 9)}${eye(76, 54, 9)}<path d="M44 80 Q60 94 76 80" ${LN}/>` },
-  angry:{ tint:'#ff6b78', svg:`${eye(44, 57, 7, 2, 0, 3.5)}${eye(76, 57, 7, -2, 0, 3.5)}<path d="M30 38 L54 50M90 38 L66 50" ${LN} stroke-width="5"/><path d="M44 95 Q60 80 76 95" ${LN}/><path d="M16 24 q-7 -6 0 -13M104 24 q7 -6 0 -13" ${LN} stroke-width="3"/>` }
+  angry:{ tint:'#ff6b78', svg:`${eye(44, 57, 7, 2, 0, 3.5)}${eye(76, 57, 7, -2, 0, 3.5)}<path d="M30 38 L54 50M90 38 L66 50" ${LN} stroke-width="5"/><path d="M44 95 Q60 80 76 95" ${LN}/><path d="M16 24 q-7 -6 0 -13M104 24 q7 -6 0 -13" ${LN} stroke-width="3"/>` },
+  sick:{ tint:'#b8e06a', svg:`<path d="M36 51 L52 61M52 51 L36 61M68 51 L84 61M84 51 L68 61" ${LN}/><path d="M42 90 Q48 82 54 90 T66 90 T78 88" ${LN}/><path d="M92 30 q6 6 0 12 q-6 -6 0 -12Z" fill="#b8e06a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>` },
+  bored:{ tint:null, svg:`<path d="M34 55 A10 10 0 0 0 54 55Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M66 55 A10 10 0 0 0 86 55Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="44" cy="58" r="3" fill="${INK}"/><circle cx="76" cy="58" r="3" fill="${INK}"/><path d="M32 55 L56 55M64 55 L88 55" ${LN}/><path d="M48 90 L72 88" ${LN}/>` },
+  excited:{ tint:'#ffd34d', svg:`<circle cx="44" cy="52" r="11" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="76" cy="52" r="11" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="44" cy="52" r="5" fill="${INK}"/><circle cx="76" cy="52" r="5" fill="${INK}"/><path d="M36 76 Q60 112 84 76Z" fill="#7a1f3d" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M10 22 L12 28 L18 30 L12 32 L10 38 L8 32 L2 30 L8 28Z" fill="#ffd34d" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/><path d="M108 18 L110 24 L116 26 L110 28 L108 34 L106 28 L100 26 L106 24Z" fill="#ffd34d" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>` },
+  relaxed:{ tint:'#8fe3c0', svg:`<path d="M33 56 Q44 64 55 56M65 56 Q76 64 87 56" ${LN}/><path d="M44 80 Q60 94 76 80" ${LN}/><ellipse cx="30" cy="72" rx="6" ry="4" fill="#ff8aa0" opacity=".7"/><ellipse cx="90" cy="72" rx="6" ry="4" fill="#ff8aa0" opacity=".7"/>` }
 };
 function accFor(level) {
   if (level >= 5) return ['crown', 'shades', 'bow'];
@@ -516,43 +528,6 @@ function figure(hl, o = {}) {
   </g></svg>`;
 }
 
-/* ---------- zoomed body views (big targets for small parts) ---------- */
-function headFigure(hl) {
-  const c = (...ids) => `class="part${ids.includes(hl) ? ' hl' : ''}" data-parts="${ids.join(',')}"`;
-  const SK = '#ffd9b8';
-  const tooth = (i, ids) => `<g ${c(...ids)} clip-path="url(#mclip)"><rect class="s" x="${59 + i * 21}" y="141" width="19" height="24" rx="4" fill="#fff"/></g>`;
-  return `<svg class="fig zoom" viewBox="0 0 200 220" role="img" aria-label="Ein Kopf">
-  <defs><clipPath id="mclip"><path d="M46 140 Q100 206 154 140Z"/></clipPath></defs>
-  <g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
-    <g ${c('ears')}><ellipse class="s" cx="26" cy="118" rx="22" ry="28" fill="${SK}"/><ellipse class="s" cx="174" cy="118" rx="22" ry="28" fill="${SK}"/></g>
-    <g ${c('face')}><circle class="s" cx="100" cy="112" r="72" fill="${SK}"/></g>
-    <g ${c('hair')}><path class="s" d="M30 100 Q22 22 100 20 Q178 22 170 100 Q150 62 118 66 Q102 46 86 62 Q54 62 30 100Z" fill="#5a3a2a"/></g>
-    <g ${c('eyes')}><ellipse cx="100" cy="106" rx="62" ry="22" fill="transparent" stroke="none"/><circle class="s" cx="70" cy="106" r="16" fill="#fff"/><circle class="s" cx="130" cy="106" r="16" fill="#fff"/><circle cx="70" cy="108" r="6.5" fill="${INK}" stroke="none"/><circle cx="130" cy="108" r="6.5" fill="${INK}" stroke="none"/></g>
-    <g ${c('nose')}><circle cx="100" cy="124" r="20" fill="transparent" stroke="none"/><ellipse class="s" cx="100" cy="124" rx="9" ry="11" fill="#f0a574"/></g>
-    <g ${c('mouth')}><path class="s" d="M46 140 Q100 206 154 140Z" fill="#e5384f"/></g>
-    ${tooth(0, ['teeth'])}${tooth(1, ['teeth'])}${tooth(2, ['teeth'])}${tooth(3, ['teeth'])}
-    <path d="M46 140 Q100 206 154 140Z" fill="none"/>
-  </g></svg>`;
-}
-function handFigure(hl) {
-  const c = (...ids) => `class="part${ids.includes(hl) ? ' hl' : ''}" data-parts="${ids.join(',')}"`;
-  const SK = '#ffd9b8';
-  const fing = (x, y, h, ids) => `<g ${c(...ids)}><rect class="s" x="${x}" y="${y}" width="30" height="${h}" rx="15" fill="${SK}"/></g>`;
-  return `<svg class="fig zoom" viewBox="0 0 200 240" role="img" aria-label="Eine Hand">
-  <g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
-    <g ${c('fingers')} transform="rotate(30 160 165)"><rect class="s" x="145" y="115" width="30" height="66" rx="15" fill="${SK}"/></g>
-    ${fing(34, 76, 70, ['fingers'])}${fing(67, 62, 84, ['fingers'])}${fing(100, 54, 92, ['fingers'])}${fing(133, 64, 82, ['fingers'])}
-    <g ${c('hands')}><rect class="s" x="30" y="120" width="140" height="104" rx="34" fill="${SK}"/></g>
-  </g></svg>`;
-}
-const ZONE = { hair:'head', face:'head', ears:'head', eyes:'head', nose:'head', mouth:'head', teeth:'head', hands:'hand', fingers:'hand' };
-const zoomFig = (id, hl) => ZONE[id] === 'head' ? headFigure(hl) : ZONE[id] === 'hand' ? handFigure(hl) : figure(hl);
-const NEAR = {
-  shoulders:['arms', 'face'], arms:['shoulders', 'hands'], hands:['arms', 'fingers'], fingers:['hands'],
-  legs:['knee', 'feet'], knee:['legs', 'feet'], feet:['legs', 'knee'],
-  ears:['face', 'hair'], face:['ears', 'hair', 'eyes', 'nose', 'mouth'], hair:['face', 'ears'], eyes:['face', 'nose', 'hair'],
-  nose:['eyes', 'mouth', 'face'], mouth:['nose', 'face', 'teeth'], teeth:['mouth']
-};
 
 /* ---------- school item icons ---------- */
 const SICON = {
@@ -725,7 +700,7 @@ function weightedSample(words, count) {
 const PICKS = {
   feelings:['f_see', 'f_de2en', 'f_en2de'],
   numbers:['n_read', 'n_readrev', 'n_seq'],
-  body:['b_tap', 'b_label'],
+  body:['b_label'],
   school:['s_see', 's_de2en', 's_en2de'],
   colors:['c_see', 'c_de2en', 'c_en2de'],
   positions:['p_see', 'p_de2en', 'p_en2de']
@@ -925,10 +900,6 @@ function renderQ() {
       prompt = `<div class="qhint">Welches Wort fehlt?</div><div class="chips">${chips}</div>`;
       below = opt4(NUMS, 'en'); break;
     }
-    case 'b_tap':
-      cur.kind = 'tap';
-      prompt = `<div class="qhint">Tippe auf:</div><div class="qbig">${esc(w.en)}</div>${speakBtn(w.en)}${zoomFig(w.id, '')}`;
-      break;
     case 'b_label':
       cur.answer = w.en;
       prompt = `<div class="qhint">Wie heißt dieser Körperteil auf Englisch?</div>${figure('', { arrow:w.id })}`;
@@ -1059,36 +1030,6 @@ function onAns(btn) {
   $$('.ans').forEach(b => { b.disabled = true; if (b.dataset.val === cur.answer) b.classList.add('ok'); });
   if (ok) onCorrect(btn);
   else { btn.classList.add('no'); onWrongFinal(); }
-}
-
-/* tap on figure */
-function onPart(p) {
-  if (!cur || cur.done || cur.kind !== 'tap') return;
-  const id = cur.q.word.id;
-  const parts = (p.dataset.parts || p.dataset.part || '').split(',');
-  const exact = el => (el.dataset.parts || '').split(',').includes(id);
-  if (parts.includes(id)) {
-    $$('.fig .part').forEach(el => { if (exact(el)) el.classList.add('ok'); });
-    p.classList.add('ok');
-    onCorrect(p); return;
-  }
-  // Tap right next to the target: no penalty, just a nudge
-  if ((NEAR[id] || []).some(n => parts.includes(n))) {
-    cur.near = (cur.near || 0) + 1;
-    p.classList.add('near');
-    setTimeout(() => p.classList.remove('near'), 600);
-    showFb('', 'Fast! Probier das Teil gleich daneben.', false);
-    if (cur.near >= 2 && !cur.assist) {
-      cur.assist = true; cur.hint = true;
-      addArrow(id);
-    }
-    return;
-  }
-  p.classList.add('no');
-  setTimeout(() => p.classList.remove('no'), 600);
-  cur.tries++;
-  softMiss();
-  if (cur.tries >= 2) { addArrow(id); }
 }
 
 /* write */
@@ -1357,8 +1298,6 @@ function openStyle() {
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const part = e.target.closest('.fig .part');
-  if (part && mode === 'play') { onPart(part); return; }
   const t = e.target.closest('[data-act]');
   if (!t || t.disabled) return;
   switch (t.dataset.act) {
