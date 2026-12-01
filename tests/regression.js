@@ -31,7 +31,7 @@ const issues=[]; const log=(...a)=>console.log(...a);
         await target.click();
         const ok=await p.$('.ans.ok'); if(ok && !(await p.$('.fb.good'))) cache[key]=await ok.getAttribute('data-val');
       } else if(kind==='tiles'){
-        for(let i=0;i<30 && !(await p.$('.fb:not(.idle)'));i++) await p.click('[data-act=hint]').catch(()=>{});
+        const target=await p.evaluate(()=>cur.puzzle.target); for(const ch of target){ const ts=await p.$$('.tile:not([disabled])'); let hit=null; for(const t of ts){ if(((await t.textContent())||'').trim().toLowerCase()===ch.toLowerCase()){hit=t;break;} } if(!hit) break; await hit.click({timeout:1500}).catch(()=>{}); }
       } else if(kind==='phrasetiles'){
         for(let i=0;i<30 && !(await p.$('.fb.good, .fb.bad:has([data-act=next])'));i++) await p.click('[data-act=whint]').catch(()=>{});
       } else if(kind==='type'){
