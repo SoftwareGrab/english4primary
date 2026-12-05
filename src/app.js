@@ -40,7 +40,7 @@ function renderHome() {
   const totalStars = WORLD_KEYS.reduce((a, k) => a + MODES.reduce((b, m) => b + starsFor(k, m.id), 0), 0) + starsFor('mix', 'mix');
   const worldCard = k => {
     const w = W[k];
-    const ico = k === 'feelings' ? zippo('happy') : k === 'school' ? schoolIcon('schoolbag') : k === 'colors' ? colorsIcon : k === 'positions' ? posIcon('on') : k === 'numbers' ? '<div class="num">1<br>2<br>3</div>' : figure('', { mini:true });
+    const ico = k === 'feelings' ? zippo('happy') : k === 'school' ? schoolIcon('schoolbag') : k === 'colors' ? colorsIcon : k === 'clothes' ? clothesIcon('tshirt') : k === 'positions' ? posIcon('on') : k === 'numbers' ? '<div class="num">1<br>2<br>3</div>' : figure('', { mini:true });
     const have = w.words.filter(mastered).length;
     const best = Math.max(...MODES.map(m => starsFor(k, m.id)));
     return `<button class="world" style="background:${w.color}" data-act="topic" data-world="${k}">
@@ -94,7 +94,7 @@ function renderModes(world) {
 function renderAlbum() {
   const card = w => {
     const m = Math.min(3, S.mastery[w.key] || 0), on = m >= 3;
-    const pic = w.world === 'feelings' ? zippo(w.id) : w.world === 'school' ? schoolIcon(w.id) : w.world === 'colors' ? swatch(w.hex) : w.world === 'positions' ? posIcon(w.id) : w.world === 'numbers' ? `<div class="numpic">${w.n}</div>` : figure(w.id, { mini:true });
+    const pic = w.world === 'feelings' ? zippo(w.id) : w.world === 'school' ? schoolIcon(w.id) : w.world === 'colors' ? swatch(w.hex) : w.world === 'clothes' ? clothesIcon(w.id) : w.world === 'positions' ? posIcon(w.id) : w.world === 'numbers' ? `<div class="numpic">${w.n}</div>` : figure(w.id, { mini:true });
     return `<button class="acard ${on ? 'on' : 'off'}" ${on ? `data-act="say" data-say="${esc(w.en)}"` : 'disabled'}>
       <div class="apic">${pic}</div><div class="aname">${on ? esc(w.en) : '???'}</div>
       <div class="adots" aria-label="${m} von 3">${[0, 1, 2].map(i => `<i class="${i < m ? 'f' : ''}"></i>`).join('')}</div></button>`;

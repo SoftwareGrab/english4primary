@@ -33,6 +33,7 @@ const PICKS = {
   body:['b_label'],
   school:['s_see', 's_de2en', 's_en2de'],
   colors:['c_see', 'c_de2en', 'c_en2de'],
+  clothes:['k_see', 'k_de2en', 'k_en2de'],
   positions:['p_see', 'p_de2en', 'p_en2de']
 };
 const PHRASE_Q = ['ph_gap', 'ph_tiles', 'ph_de2en', 'ph_en2de'];
@@ -60,7 +61,7 @@ function buildRound(world, playMode) {
     return weightedSample(pool, Math.min(8, Math.max(pool.length, 6))).map(w => makeQ(w, 'phrases'));
   }
   const words = world === 'mix'
-    ? shuffle([...weightedSample(FEEL, 2), ...weightedSample(NUMS, 2), ...weightedSample(BODY, 2), ...weightedSample(SCHOOL, 2), ...weightedSample(COLORS, 2), ...weightedSample(POSITIONS, 2)]).slice(0, 10)
+    ? shuffle([...weightedSample(FEEL, 2), ...weightedSample(NUMS, 2), ...weightedSample(BODY, 2), ...weightedSample(SCHOOL, 2), ...weightedSample(COLORS, 2), ...weightedSample(CLOTHES, 2), ...weightedSample(POSITIONS, 2)]).slice(0, 10)
     : weightedSample(W[world].words, 8);
   const kinds = kindsFor(playMode, words.length);
   return words.map((w, i) => makeQ(w, kinds[i]));
@@ -161,6 +162,12 @@ function writePrompt(q, w, isType) {
     }
     return alt ? `<div class="qhint">Schreibe auf Englisch:</div>${de(false)}` : `<div class="qface">${schoolIcon(w.id)}</div><div class="qhint">Was ist das? Schreibe das englische Wort:</div>`;
   }
+  if (w.world === 'clothes') {
+    if (!isType) {
+      return `<div class="qface">${clothesIcon(w.id)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
+    }
+    return alt ? `<div class="qhint">Schreibe auf Englisch:</div>${de(false)}` : `<div class="qface">${clothesIcon(w.id)}</div><div class="qhint">Was ist das? Schreibe das englische Wort:</div>`;
+  }
   if (w.world === 'colors') {
     if (!isType) {
       return `<div class="qface">${swatch(w.hex)}</div><div class="qhint">Schreibe auf Englisch:</div>${de(true)}`;
@@ -204,6 +211,7 @@ function addArrow(id) {
 const PICK_CFG = {
   f:{ list:FEEL,      icon:w => zippo(w.id),      see:'Wie fühlt sich Zippo? Wähle das englische Wort.', de:'Wie heißt das auf Englisch?',        sm:false },
   s:{ list:SCHOOL,    icon:w => schoolIcon(w.id), see:'Was ist das? Wähle das englische Wort.',          de:'Wie heißt das auf Englisch?',        sm:true  },
+  k:{ list:CLOTHES,   icon:w => clothesIcon(w.id), see:'Was ist das? Wähle das englische Wort.',         de:'Wie heißt das auf Englisch?',        sm:true  },
   c:{ list:COLORS,    icon:w => swatch(w.hex),    see:'Welche Farbe ist das? Wähle das englische Wort.', de:'Wie heißt die Farbe auf Englisch?',  sm:false },
   p:{ list:POSITIONS, icon:w => posIcon(w.id),    see:'Wo ist der rote Ball? Wähle das englische Wort.', de:'Wie heißt das auf Englisch?',        sm:true  }
 };
@@ -267,7 +275,7 @@ function renderQ() {
       prompt = `<div class="qhint">Was bedeutet dieser Satz?</div><div class="qbig sm">${esc(w.en)}</div>${speakBtn(w.en)}`;
       below = optsHtml([w.de, ...others(PHRASES_BY_W[w.world], w, 3).map(x => x.de)], true); break;
     default: {
-      const m = q.type.match(/^([fscp])_(see|de2en|en2de)$/), cfg = m && PICK_CFG[m[1]];
+      const m = q.type.match(/^([fscpk])_(see|de2en|en2de)$/), cfg = m && PICK_CFG[m[1]];
       if (!cfg) {
         break;
       }
@@ -518,7 +526,14 @@ function hintPuzzle() {
     }
     return;
   }
+  if (cur.hint) {
+    return;
+  }
   cur.hint = true;
+  const wb = $('[data-act="whint"]');
+  if (wb) {
+    wb.disabled = true;
+  }
   let k = 0;
   while (k < pz.slots.length && pz.tiles[pz.slots[k]].v === t[k]) k++;
   pz.slots.slice(k).forEach(i => { pz.tiles[i].used = false; });

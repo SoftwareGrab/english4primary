@@ -33,7 +33,7 @@ const issues=[]; const log=(...a)=>console.log(...a);
       } else if(kind==='tiles'){
         const target=await p.evaluate(()=>cur.puzzle.target); for(const ch of target){ const ts=await p.$$('.tile:not([disabled])'); let hit=null; for(const t of ts){ if(((await t.textContent())||'').trim().toLowerCase()===ch.toLowerCase()){hit=t;break;} } if(!hit) break; await hit.click({timeout:1500}).catch(()=>{}); }
       } else if(kind==='phrasetiles'){
-        for(let i=0;i<30 && !(await p.$('.fb.good, .fb.bad:has([data-act=next])'));i++) await p.click('[data-act=whint]').catch(()=>{});
+        await p.click('[data-act=whint]').catch(()=>{}); const dis=await p.$eval('[data-act=whint]',e=>e.disabled).catch(()=>true); if(!dis) issues.push(label+' hint button not disabled after use'); await p.click('[data-act=whint]',{force:true,timeout:500}).catch(()=>{}); const toks=await p.evaluate(()=>cur.puzzle.tokens); for(const tk of toks){ const ts=await p.$$('.wtile:not([disabled])'); let hit=null; for(const x of ts){ if(((await x.textContent())||'').trim()===tk && !(await x.evaluate(e=>e.classList.contains('used')))){hit=x;break;} } if(!hit) continue; await hit.click({timeout:1500}).catch(()=>{}); }
       } else if(kind==='type'){
         const want=cache[key];
         if(want){ await p.fill('#ti',want); await p.keyboard.press('Enter'); }

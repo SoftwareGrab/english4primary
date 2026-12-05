@@ -44,6 +44,12 @@ const SCHOOL = [
   ['schoolbag','schoolbag','Schultasche'],['pencilcase','pencil case','Federpennal']
 ].map(([id, en, de]) => ({ id, en, de, key:'s_' + id, world:'school' }));
 
+const CLOTHES = [
+  ['scarf','scarf','Schal'],['gloves','gloves','Handschuhe'],['trousers','trousers','Hose'],
+  ['woollyhat','woolly hat','Wollmütze'],['boots','boots','Stiefel'],['tshirt','T-shirt','T-Shirt'],
+  ['socks','socks','Socken'],['pullover','pullover','Pullover'],['jacket','jacket','Jacke']
+].map(([id, en, de]) => ({ id, en, de, key:'k_' + id, world:'clothes' }));
+
 const COLORS = [['green','grün','#3fcf6b'],['orange','orange','#ff9a2e'],['pink','rosa','#ff8fc7'],['gray','grau','#9a9aa8'],['purple','lila','#8d63ff'],['brown','braun','#8a5a3c'],['white','weiß','#ffffff'],['black','schwarz','#15122b'],['yellow','gelb','#ffd21f'],['blue','blau','#2f8bff'],['red','rot','#ff3b4e']]
   .map(([en, de, hex]) => ({ id:en, en, de, hex, key:'c_' + en, world:'colors' }));
 
@@ -59,11 +65,12 @@ const W = {
   body:     { title:'Body',      de:'Körperteile', color:'#ffd34d', words:BODY },
   school:   { title:'School',    de:'Schulsachen', color:'#9fe8c8', words:SCHOOL },
   colors:   { title:'Colors',    de:'Farben',      color:'#ffb78a', words:COLORS },
+  clothes:  { title:'Clothes',   de:'Kleidung',    color:'#ffa8d8', words:CLOTHES },
   positions:{ title:'Positions', de:'Positionen',  color:'#c7b8ff', words:POSITIONS },
   mix:      { title:'Challenge', de:'Alles gemischt', color:'#1f1a3d' }
 };
-const WORLD_KEYS = ['feelings', 'numbers', 'body', 'school', 'colors', 'positions'];
-const ALLW = [...FEEL, ...NUMS, ...BODY, ...SCHOOL, ...COLORS, ...POSITIONS];
+const WORLD_KEYS = ['feelings', 'numbers', 'body', 'school', 'colors', 'clothes', 'positions'];
+const ALLW = [...FEEL, ...NUMS, ...BODY, ...SCHOOL, ...COLORS, ...CLOTHES, ...POSITIONS];
 
 const PHRASES = [
   // Feelings
@@ -110,6 +117,14 @@ const PHRASES = [
   ['c_bagyellow','colors','My bag is yellow.','Meine Tasche ist gelb.',['My bag is ','yellow','.'],['brown','purple','black']],
   ['c_likepurple','colors','I like purple.','Ich mag Lila.',['I like ','purple','.'],['gray','white','green']],
   ['c_sunyellow','colors','The sun is yellow.','Die Sonne ist gelb.',['The sun is ','yellow','.'],['blue','black','purple']],
+  // Clothes
+  ['k_jacket','clothes','I am wearing a jacket.','Ich trage eine Jacke.',['I am wearing a ','jacket','.'],['scarf','pullover','T-shirt']],
+  ['k_gloves','clothes','I put on my gloves.','Ich ziehe meine Handschuhe an.',['I put on my ','gloves','.'],['socks','boots','scarf']],
+  ['k_hat','clothes','I put on my woolly hat.','Ich setze meine Wollmütze auf.',['I put on my ','woolly hat','.'],['scarf','jacket','boots']],
+  ['k_trousers','clothes','My trousers are blue.','Meine Hose ist blau.',['My ','trousers',' are blue.'],['socks','gloves','boots']],
+  ['k_sallyscarf','clothes','Sally is wearing her scarf.','Sally trägt ihren Schal.',['Sally is wearing her ','scarf','.'],['jacket','pullover','gloves']],
+  ['k_tshirt','clothes','I am wearing a T-shirt.','Ich trage ein T-Shirt.',['I am wearing a ','T-shirt','.'],['pullover','jacket','scarf']],
+  ['k_boots','clothes','Put on your boots.','Zieh deine Stiefel an.',['Put on your ','boots','.'],['socks','gloves','trousers']],
   // Positions
   ['p_ontable','positions','It is on the table.','Es ist auf dem Tisch.',['It is ','on',' the table.'],['under','in','behind']],
   ['p_underchair','positions','It is under the chair.','Es ist unter dem Stuhl.',['It is ','under',' the chair.'],['on','in','next to']],

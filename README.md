@@ -15,6 +15,7 @@ Englisch-Lern-App für die Volksschule (3. Klasse), gedacht für Kinder mit weni
 | Body | eyes, nose, mouth, arms, hands, fingers, legs, knee, feet, ears, shoulders, face, hair, teeth (nur Mehrzahl) |
 | School | ruler, folder, glue stick, scissors, pencil sharpener, rubber, pencil, pen, book, schoolbag |
 | Colors | green, orange, pink, gray, purple, brown, white, black, yellow, blue, red |
+| Clothes | scarf, gloves, trousers, woolly hat, boots, T-shirt, socks, pullover, jacket |
 | Positions | on, in, under, behind, in front of, next to … |
 | Phrases | Sätze, z. B. „Brush your teeth.“, „Say: Good morning!“ |
 
@@ -32,7 +33,7 @@ Kein Build-Schritt: `index.html` bindet `styles.css` und die Skripte in `src/` p
 
 - `index.html`: HTML-Gerüst
 - `styles.css`: komplettes Design
-- `src/data.js`: Wörter, Phrasen (`FEEL`, `NUMS`, `BODY`, `SCHOOL`, `COLORS`, `POSITIONS`, `PHRASES`), `CLASH_PAIRS` und Helfer
+- `src/data.js`: Wörter, Phrasen (`FEEL`, `NUMS`, `BODY`, `SCHOOL`, `COLORS`, `CLOTHES`, `POSITIONS`, `PHRASES`), `CLASH_PAIRS` und Helfer
 - `src/state.js`: `localStorage`-Stand, Level-Berechnung, Hintergründe (`BGS`), Haustiere (`PETS`), Audio/Sprachausgabe
 - `src/svg.js`: Zippo (`FACES`, `ACC`), Körperfigur, Schul- & Positions-Icons, Modus-Icons
 - `src/game.js`: Rundenbau, Fragetypen, Kachel-Engine, Rundenende
